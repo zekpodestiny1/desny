@@ -16,8 +16,8 @@ if($action==='send_message'){
 if($action==='like'){
  $id=(int)($_POST['post_id']??0);$valid=db()->prepare("SELECT id FROM posts WHERE id=? AND status='published'");$valid->execute([$id]);if(!$valid->fetchColumn()){http_response_code(404);exit('Post not found');}
  if(empty($_COOKIE['desny_visitor'])){$v=generate_token(16);setcookie('desny_visitor',$v,['expires'=>time()+31536000,'path'=>'/','secure'=>(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off'),'httponly'=>true,'samesite'=>'Lax']);}else{$v=$_COOKIE['desny_visitor'];}
- $hash=hash('sha256',$v);$q=db()->prepare('SELECT id FROM likes WHERE post_id=? AND visitor_hash=?');$q->execute([$id,$hash]);if($q->fetch())db()->prepare('DELETE FROM likes WHERE post_id=? AND visitor_hash=?')->execute([$id,$hash]);else db()->prepare('INSERT IGNORE INTO likes(post_id,visitor_hash) VALUES(?,?)')->execute([$id,$hash]);
- $count=db()->prepare('SELECT COUNT(*) FROM likes WHERE post_id=?');$count->execute([$id]);$liked=$q->rowCount()>0;
+ $hash=hash('sha256',$v);$q=db()->prepare('SELECT id FROM likes WHERE post_id=? AND visitor_hash=?');$q->execute([$id,$hash]);$alreadyLiked=(bool)$q->fetchColumn();if($alreadyLiked){db()->prepare('DELETE FROM likes WHERE post_id=? AND visitor_hash=?')->execute([$id,$hash]);$liked=false;}else{db()->prepare('INSERT IGNORE INTO likes(post_id,visitor_hash) VALUES(?,?)')->execute([$id,$hash]);$liked=true;}
+ $count=db()->prepare('SELECT COUNT(*) FROM likes WHERE post_id=?');$count->execute([$id]);
  if(($_SERVER['HTTP_X_REQUESTED_WITH']??'')==='XMLHttpRequest'||str_contains($_SERVER['HTTP_ACCEPT']??'','application/json')){header('Content-Type: application/json');echo json_encode(['ok'=>true,'liked'=>$liked,'count'=>(int)$count->fetchColumn()]);exit;}
  redirect('post.php?id='.$id);
 }
