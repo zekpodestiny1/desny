@@ -67,6 +67,9 @@ function desny_calendar_seed(): void {
  }
 }
 desny_calendar_seed();
+require_once __DIR__.'/../includes/editorial_seed.php';
+desny_seed_conversation_knowledge();
+desny_seed_december_learning();
 if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();$id=(int)($_POST['calendar_id']??0);$q=db()->prepare("SELECT * FROM editorial_calendar WHERE id=?");$q->execute([$id]);$day=$q->fetch();if($day){try{$body=desny_ai_generate($day['angle'].' Topic: '.$day['theme'].'. This post must teach a concrete, accurate thing the reader likely did not know. Explain it simply and make the learning memorable.',$day['category'],$day['publish_date'],$day['occasion']);$title=$day['theme'];$slug='learn-'.str_replace('-','',$day['publish_date']).'-'.bin2hex(random_bytes(3));db()->beginTransaction();db()->prepare("INSERT INTO posts(title,body,category,hashtags,status,slug) VALUES(?,?,?,?,'draft',?)")->execute([$title,$body,$day['category'],'#zekpodestiny #desny101',$slug]);$pid=(int)db()->lastInsertId();db()->prepare("UPDATE editorial_calendar SET status='drafted',post_id=? WHERE id=?")->execute([$pid,$id]);db()->commit();flash('success','Learning post generated as a draft for '.$day['publish_date'].'.');}catch(Throwable $t){if(db()->inTransaction())db()->rollBack();flash('error','Generation failed: '.$t->getMessage());}}redirect('calendar.php');}
 $from=$_GET['from']??date('Y-m-d');$q=db()->prepare("SELECT * FROM editorial_calendar WHERE publish_date BETWEEN ? AND DATE_ADD(?,INTERVAL 30 DAY) ORDER BY publish_date");$q->execute([$from,$from]);$days=$q->fetchAll();
 require __DIR__.'/_header.php';
