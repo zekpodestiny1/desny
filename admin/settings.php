@@ -130,12 +130,12 @@ require __DIR__.'/_header.php';
     </div>
     <div class="settings-section">
         <span class="eyebrow">AUTOMATION</span>
-        <h2>Daily AI publishing</h2>
+        <h2>Scheduled publishing</h2>
         <label class="toggle-line">
-            <span><strong>Enable daily automatic draft</strong><small>DESNY cron will generate one draft each day for your approval.</small></span>
+            <span><strong>Enable daily publishing queue</strong><small>DESNY releases prewritten calendar publications on their scheduled dates.</small></span>
             <input type="checkbox" name="daily_auto_enabled" value="1" <?=setting('daily_auto_enabled')==='1'?'checked':''?>>
         </label>
-        <p class="tiny muted">Automatic generation requires a hosting cron job. It creates a draft, never publishes without your approval.</p>
+        <p class="tiny muted">Scheduled releases require the DESNY publishing task to run on your host. The annual calendar is prewritten; no Ollama installation or AI API is needed.</p>
     </div>
     <button class="btn primary">Save settings</button>
 </form>
