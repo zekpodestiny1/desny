@@ -11,10 +11,10 @@ A lightweight PHP/MySQL application designed for conventional shared hosting/cPa
 - Guest private conversations: visitors choose a display name and message without creating an account.
 - Private continuation links are generated at conversation creation. After the visitor has sent at least three messages, a save-link prompt is shown once per browser session. The link can be copied and used on another device.
 - Private administrator login, dashboard, publications, comments moderation, inbox and profile/social-link settings.
-- Local AI post generation through Ollama running on the owner's computer.
+- Private DESNY knowledge library with a manual Google research workflow; no Ollama, OpenRouter or external model dependency.
 - A prewritten 365-day 2027 publication queue stored in MySQL and scheduled for 00:00 Africa/Lagos each day. Sunday posts follow a faith/reflection rhythm; Friday posts close the week; Saturday posts encourage rest; major annual observances receive contextual posts.
 - Automatic scheduled publishing through a hosting cron job. The annual queue is seeded idempotently: repeated cron runs do not create duplicates.
-- Responsive light interface with the approved palette: Midnight Navy `#101827`, Electric Blue `#2878F0`, White `#FFFFFF`, Silver Grey `#A7B0BE`.
+- Installable PWA shell with offline caching for public pages and assets, responsive feed interactions, animated cards and reduced-motion support.\n- 25 MB profile/banner image upload ceiling (subject to hosting PHP limits); `.user.ini` requests a 30 MB file limit and 65 MB request limit.\n- Responsive light interface with the approved palette: Midnight Navy `#101827`, Electric Blue `#2878F0`, White `#FFFFFF`, Silver Grey `#A7B0BE`.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ On its first run, the script creates all 365 concise 2027 publications in MySQL,
 
 The cron must be enabled and the hosting service must be running for automatic publishing to work. Minute-based cron scheduling means a post is released on the first cron execution at or after midnight. Confirm the PHP CLI path and project path with EthioDeploy.
 
-This schedule is prewritten content; it does not need an AI API, a local model or a device to remain online.
+This schedule is prewritten content; it does not need an AI API, a local model or a device to remain online. Sundays receive a separate topic post in addition to the faith/reset post; the first of each month receives an additional monthly reset post.
 
 ## Important implementation notes
 
