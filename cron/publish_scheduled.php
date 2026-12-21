@@ -3,12 +3,12 @@
 require dirname(__DIR__).'/includes/bootstrap.php';
 require_once dirname(__DIR__).'/includes/ai.php';
 require_once dirname(__DIR__).'/includes/annual_posts.php';
-$created=desny_seed_annual_publications();
-require_once dirname(__DIR__).'/includes/annual_posts.php';
 
-// Ensure the editorial calendar contains 2027 dates before creating the queue.
-// The annual posts file includes its own safe calendar fallback if a date is absent.
+// Creates the 365 scheduled publications once; repeat runs do not duplicate them.
 $created=desny_seed_annual_publications();
-$q=db()->prepare("UPDATE posts SET status='published', published_at=NOW() WHERE status='scheduled' AND scheduled_at IS NOT NULL AND scheduled_at<=NOW()");
-$q->execute();
+
+// Use Lagos local time explicitly so a post is released at 00:00 WAT.
+$now=(new DateTimeImmutable('now',new DateTimeZone('Africa/Lagos')))->format('Y-m-d H:i:s');
+$q=db()->prepare("UPDATE posts SET status='published', published_at=? WHERE status='scheduled' AND scheduled_at IS NOT NULL AND scheduled_at<=?");
+$q->execute([$now,$now]);
 echo 'Annual posts added: '.$created.'; due posts published: '.$q->rowCount().PHP_EOL;
