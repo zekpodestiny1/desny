@@ -24,6 +24,6 @@ if($action==='like'){
 if($action==='comment'){
  $id=(int)($_POST['post_id']??0);$name=mb_substr(trim(strip_tags($_POST['display_name']??'')),0,100);$body=trim($_POST['body']??'');if(!empty($_POST['website']))redirect('post.php?id='.$id);
  if(!rate_limit('comment',5,300)){flash('error','Please wait before commenting again.');redirect('post.php?id='.$id.'#comments');}
- if($body!==''&&mb_strlen($body)<=1200){$valid=db()->prepare("SELECT id FROM posts WHERE id=? AND status='published'");$valid->execute([$id]);if($valid->fetchColumn()){db()->prepare("INSERT INTO comments(post_id,display_name,body,status) VALUES(?,?,?,'pending')")->execute([$id,$name,$body]);flash('success','Thanks. Your comment has been sent for review.');}else flash('error','That publication is no longer available.');}else flash('error','Please enter a comment under 1,200 characters.');redirect('post.php?id='.$id.'#comments');
+ if($body!==''&&mb_strlen($body)<=1200){$valid=db()->prepare("SELECT id FROM posts WHERE id=? AND status='published'");$valid->execute([$id]);if($valid->fetchColumn()){db()->prepare("INSERT INTO comments(post_id,display_name,body,status) VALUES(?,?,?,'approved')")->execute([$id,$name,$body]);flash('success','Your comment is now live.');}else flash('error','That publication is no longer available.');}else flash('error','Please enter a comment under 1,200 characters.');redirect('post.php?id='.$id.'#comments');
 }
 redirect('index.php');
