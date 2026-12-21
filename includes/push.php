@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 function desny_b64url_encode(string $value): string { return rtrim(strtr(base64_encode($value), '+/', '-_'), '='); }
 function desny_b64url_decode(string $value): string|false { return base64_decode(strtr($value, '-_', '+/').str_repeat('=', (4-strlen($value)%4)%4), true); }
-function desny_push_allowed_host(string $host): bool {\n    $host=strtolower($host);return $host==='fcm.googleapis.com'||str_ends_with($host,'.push.services.mozilla.com')||str_ends_with($host,'.push.apple.com')||str_ends_with($host,'.notify.windows.com');\n}\nfunction desny_push_setting(string $key): string {
+function desny_push_allowed_host(string $host): bool {
+    $host=strtolower($host);return $host==='fcm.googleapis.com'||str_ends_with($host,'.push.services.mozilla.com')||str_ends_with($host,'.push.apple.com')||str_ends_with($host,'.notify.windows.com');
+}
+function desny_push_setting(string $key): string {
     $q=db()->prepare('SELECT setting_value FROM settings WHERE setting_key=? LIMIT 1');$q->execute([$key]);return (string)($q->fetchColumn()?:'');
 }
 function desny_push_save_setting(string $key,string $value): void {
