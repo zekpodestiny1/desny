@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS ai_knowledge (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  area VARCHAR(80) NOT NULL,
  knowledge_type ENUM('established_belief','experience','expertise','ongoing_question','writing_preference','private_context') NOT NULL DEFAULT 'experience',
- content TEXT NOT NULL,
+ content LONGTEXT NOT NULL,
  is_active TINYINT(1) NOT NULL DEFAULT 1,
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
