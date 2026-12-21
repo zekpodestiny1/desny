@@ -1,6 +1,7 @@
 <?php
 require __DIR__.'/../includes/bootstrap.php';
 require_admin();
+require_once __DIR__.'/../includes/ai.php';
 $adminTitle='AI knowledge base';
 $areas=['Faith & biblical reasoning','Technology & programming','Entrepreneurship & leadership','Filmmaking & storytelling','Stoicism & personal philosophy','Education & mentorship','Society & critical thinking','Writing voice & preferences','Personal experience'];
 $types=['established_belief'=>'Established belief','experience'=>'Personal experience','expertise'=>'Experience / expertise','ongoing_question'=>'Ongoing question','writing_preference'=>'Writing preference','private_context'=>'Private context (never publish)'];
