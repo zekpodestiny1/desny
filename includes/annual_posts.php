@@ -55,6 +55,71 @@ function desny_annual_post_text(DateTimeImmutable $date, array $day): array {
 }
 
 function desny_seed_annual_publications(): int {
+ $themes=[
+ ['Technology','How the internet moves information','Explain packets, routing, DNS, HTTP, encryption, caching, CDNs'],
+ ['Programming','How computers execute instructions','Explain compilers, interpreters, memory, variables, data types, algorithms'],
+ ['Artificial Intelligence','What AI systems actually learn','Explain tokens, training data, parameters, embeddings, hallucinations, inference'],
+ ['Cyber and digital safety','How everyday digital security works','Explain password managers, MFA, phishing, HTTPS, backups, permissions'],
+ ['Business','How businesses create and capture value','Explain unit economics, cash flow, margins, customer discovery, positioning, retention'],
+ ['Entrepreneurship','How to test an idea before building','Explain problem interviews, prototypes, MVPs, validation, distribution, iteration'],
+ ['Leadership','How teams coordinate under uncertainty','Explain delegation, incentives, feedback loops, decision rights, accountability'],
+ ['Filmmaking','How visual storytelling communicates','Explain blocking, continuity, coverage, focal length, depth of field, sound bridges'],
+ ['Storytelling','Why stories hold attention','Explain conflict, stakes, subtext, character goals, setup/payoff, point of view'],
+ ['Education','How learning becomes durable','Explain retrieval practice, spaced repetition, interleaving, feedback, cognitive load'],
+ ['Critical thinking','How to reason without fooling yourself','Explain falsifiability, base rates, correlation, steelmanning, cognitive bias, evidence quality'],
+ ['Stoic philosophy','What classical Stoicism teaches','Explain dichotomy of control, virtue, impressions, assent, negative visualisation, cosmopolitanism'],
+ ['Christian thought','How to read biblical texts carefully','Explain genre, context, parallel passages, translation, canon, historical setting'],
+ ['History and society','How institutions shape societies','Explain incentives, institutions, urbanisation, trade, state capacity, social contracts'],
+ ['Communication','How people misunderstand each other','Explain framing, active listening, ambiguity, nonverbal cues, persuasion, negotiation'],
+ ['Personal finance','How money decisions compound','Explain inflation, compound interest, opportunity cost, diversification, liquidity, risk'],
+ ['Science literacy','How scientific knowledge is built','Explain hypotheses, controls, peer review, replication, measurement, uncertainty'],
+ ['Media literacy','How information spreads online','Explain algorithms, recommendation systems, source verification, deepfakes, context collapse, virality'],
+ ['Product design','How useful interfaces reduce friction','Explain affordances, feedback, hierarchy, accessibility, progressive disclosure, usability testing'],
+ ['Photography','How cameras turn light into images','Explain exposure triangle, shutter, aperture, ISO, white balance, dynamic range'],
+ ['Audio production','How sound shapes an experience','Explain frequency, sampling, compression, noise floor, room treatment, microphone polar patterns'],
+ ['Data literacy','How to interpret numbers responsibly','Explain distributions, median, averages, sampling bias, correlation, visualisation'],
+ ['Law and citizenship','How democratic systems are accountable','Explain separation of powers, due process, local government, public records, civic participation'],
+ ['Human behaviour','How habits and attention work','Explain cues, rewards, working memory, attention residue, motivation, environment design'],
+ ['Innovation','How technologies spread through society','Explain diffusion, network effects, standards, switching costs, open source, platform ecosystems'],
+ ['Web development','How a website request is served','Explain browser rendering, DOM, CSS cascade, APIs, sessions, databases'],
+ ['Databases','How reliable data storage works','Explain keys, indexes, normalisation, transactions, constraints, backups'],
+ ['Project management','How complex work stays on track','Explain scope, dependencies, milestones, risk registers, estimation, retrospectives'],
+ ['Film business','How independent films reach audiences','Explain rights, budgets, festivals, distribution windows, marketing, revenue waterfalls'],
+ ['Ethics','How to evaluate difficult choices','Explain consequences, duties, virtues, consent, conflicts of interest, moral luck'],
+ ['World religions','How religious traditions developed','Explain textual traditions, ritual, interpretation, reform, oral history, comparative method'],
+ ['Public speaking','How to make an argument clear','Explain thesis, evidence, signposting, pacing, audience analysis, rebuttal'],
+ ['Work and careers','How professional skills become valuable','Explain portfolios, signalling, apprenticeships, transferable skills, negotiation, reputation'],
+ ['Energy and environment','How modern energy systems work','Explain grids, baseload, storage, efficiency, renewables, lifecycle emissions'],
+ ['Health literacy','How to assess health information','Explain absolute risk, clinical trials, placebo, screening, confounding, guidelines'],
+ ['Geography','How place influences opportunity','Explain climate, resources, transport corridors, population density, borders, urban planning'],
+ ['Economics','How markets coordinate choices','Explain supply, demand, elasticity, externalities, public goods, price signals'],
+ ['Mathematics','Why mathematical thinking is useful','Explain probability, logarithms, functions, ratios, exponential growth, statistics'],
+ ['Design history','How design movements shaped modern life','Explain Bauhaus, modernism, typography, industrial design, minimalism, user-centred design'],
+ ['Leadership history','What historical decisions reveal about leadership','Explain logistics, coalition building, legitimacy, succession, institutions, strategic patience'],
+ ['Language','How language shapes meaning','Explain etymology, semantics, pragmatics, metaphor, translation, language change'],
+ ['Open technology','Why open standards matter','Explain interoperability, APIs, protocols, licensing, portability, community governance'],
+ ['Privacy','What happens to personal data online','Explain metadata, cookies, trackers, data minimisation, encryption, consent'],
+ ['Entrepreneurial finance','How early ventures manage scarce resources','Explain runway, burn rate, bootstrapping, working capital, pricing, customer acquisition cost'],
+ ['Creative process','How creators develop original work','Explain constraints, research, drafts, iteration, collaboration, creative briefs'],
+ ['Religion and history','How historical context changes interpretation','Explain ancient audiences, geography, calendars, political context, manuscript evidence, archaeology'],
+ ['Learning technology','How digital tools support education','Explain CBT systems, learning analytics, adaptive learning, accessibility, assessment validity, feedback'],
+ ['Mobile technology','How smartphones manage resources','Explain processors, RAM, storage, sensors, battery chemistry, mobile networks'],
+ ['Networks','How connected systems communicate','Explain IP addresses, ports, TCP, latency, bandwidth, packet loss'],
+ ['Security engineering','How secure systems are designed','Explain least privilege, threat modelling, patching, logging, secure defaults, incident response'],
+ ['Social psychology','How groups influence decisions','Explain conformity, social proof, groupthink, norms, identity, bystander effect'],
+ ['Global affairs','How countries cooperate and compete','Explain diplomacy, treaties, sanctions, trade blocs, soft power, international institutions'],
+ ['Career development','How to build proof of competence','Explain deliberate practice, feedback, project evidence, mentorship, specialisation, lifelong learning']
+ ]
+    $lenses=['Define the core concept in plain language','Correct a common misconception with evidence','Show a practical example from everyday life','Explain the history or origin of the idea','Compare two related concepts people confuse','Give a simple experiment or exercise to understand it','Explain when the concept is useful and where its limits are'];
+    $calendarInsert=db()->prepare("INSERT IGNORE INTO editorial_calendar(publish_date,category,theme,angle,occasion,status) VALUES(?,?,?,?,NULL,'planned')");
+    $calendarDate=new DateTimeImmutable('2027-01-01',new DateTimeZone('Africa/Lagos'));
+    $calendarEnd=new DateTimeImmutable('2028-01-01',new DateTimeZone('Africa/Lagos'));
+    $dayIndex=0;
+    for($d=$calendarDate;$d<$calendarEnd;$d=$d->modify('+1 day')) {
+        $week=intdiv($dayIndex,7);$theme=$themes[$week%count($themes)];
+        $calendarInsert->execute([$d->format('Y-m-d'),$theme[0],$theme[1],$lenses[$dayIndex%7].' — '.$theme[2]]);
+        $dayIndex++;
+    }
     $start=new DateTimeImmutable('2027-01-01 00:00:00',new DateTimeZone('Africa/Lagos'));
     $end=new DateTimeImmutable('2028-01-01 00:00:00',new DateTimeZone('Africa/Lagos'));
     $find=db()->prepare('SELECT id FROM posts WHERE slug=? LIMIT 1');
