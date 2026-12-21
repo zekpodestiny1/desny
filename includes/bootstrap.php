@@ -48,7 +48,8 @@ if (empty($config['app']['base_url'])) {
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $config['app']['base_url'] = 'https://' . $host;
 }
-$config['ai'] = ['mode' => 'local-browser'];\n\ndate_default_timezone_set($config['app']['timezone'] ?? 'Africa/Lagos');
+$config['ai'] = ['mode' => 'local-browser'];
+date_default_timezone_set($config['app']['timezone'] ?? 'Africa/Lagos');
 session_name($config['app']['session_name'] ?? 'DESNYSESSID');
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
