@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS posts (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  title VARCHAR(180) NULL,
  body TEXT NOT NULL,
+ image_url VARCHAR(500) NULL,
  category VARCHAR(60) DEFAULT 'Personal Philosophy',
  hashtags VARCHAR(500) NULL,
  status ENUM('draft','published','scheduled') DEFAULT 'draft',
