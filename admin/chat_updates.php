@@ -1,0 +1,2 @@
+<?php
+require __DIR__.'/../includes/bootstrap.php';require_admin();header('Content-Type: application/json; charset=utf-8');$cid=max(0,(int)($_GET['id']??0));$after=max(0,(int)($_GET['after']??0));$q=db()->prepare('SELECT id,sender,body,created_at FROM messages WHERE conversation_id=? AND id>? ORDER BY id ASC LIMIT 50');$q->execute([$cid,$after]);echo json_encode(['messages'=>$q->fetchAll()],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);

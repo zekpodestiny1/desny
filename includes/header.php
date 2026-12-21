@@ -1,0 +1,4 @@
+<?php $pageTitle=$pageTitle??'DESNY — Zekpo Destiny'; $flash=get_flash(); ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="description" content="DESNY — the personal space of Zekpo Destiny for faith, technology, filmmaking and ideas."><title><?=e($pageTitle)?></title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/style.css"></head><body>
+<header class="topbar"><a class="wordmark" href="index.php"><img class="logo-image" src="assets/desny-logo.png" alt="DESNY"></a><nav class="desktop-nav"><a href="index.php">Home</a><a href="about.php">About</a><a href="message.php">Message</a></nav><a class="top-cta" href="message.php">Let's talk <span>↗</span></a></header>
+<?php if($flash):?><div class="flash <?=e($flash['type'])?>"><?=e($flash['message'])?></div><?php endif?>
