@@ -20,3 +20,8 @@ function desny_ai_messages(string $topic,string $category):array{
  $user="Create one original 90–150 word social post. Category: {$category}. Direction: ".($topic!==''?$topic:'Choose a fresh, useful angle grounded in the category and owner knowledge.')." Teach one clear lesson with a strong non-clickbait opening and concrete explanation. Qualify uncertainty; never fabricate statistics, quotations or historical certainty. Avoid repeating recent posts. Include #zekpodestiny #desny101 and at most two relevant hashtags. Return only post text.";
  return [['role'=>'system','content'=>$system],['role'=>'user','content'=>$user]];
 }
+
+/** Server-side cron cannot reach the owner's local model; generation is browser-local only. */
+function desny_ai_generate(string $topic,string $category,?string $date=null,?string $occasion=null):string {
+ throw new RuntimeException('Local AI runs in the owner browser, not on the hosting server. Open Create a publication and use Generate locally.');
+}
