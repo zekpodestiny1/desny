@@ -33,8 +33,10 @@
   document.querySelectorAll('[data-dismiss]').forEach(btn=>btn.addEventListener('click',()=>{const el=document.getElementById(btn.dataset.dismiss);if(el)el.remove();}));
   document.querySelectorAll('[data-share-url]').forEach(btn=>btn.addEventListener('click',async()=>{
     const url=btn.dataset.shareUrl;
-    if(navigator.share){try{await navigator.share({title:document.title,url});}catch(e){}}
-    else{try{await navigator.clipboard.writeText(url);btn.textContent='Link copied ✓';}catch(e){window.prompt('Copy link:',url);}}
+    const title=btn.dataset.shareTitle||document.title;
+    const text=btn.dataset.shareText||'Read this post on DESNY.';
+    if(navigator.share){try{await navigator.share({title,text,url});}catch(e){}}
+    else{try{await navigator.clipboard.writeText(title+'\n'+text+'\n'+url);btn.textContent='Post link copied ✓';}catch(e){window.prompt('Copy this post link:',url);}}
   }));
   document.querySelectorAll('[data-download-card]').forEach(btn=>btn.addEventListener('click',()=>{
     const card=document.getElementById('share-card-'+btn.dataset.downloadCard);if(!card)return;
