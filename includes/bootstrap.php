@@ -1,14 +1,76 @@
 <?php
 declare(strict_types=1);
+
+/*
+ * DESNY runtime configuration.
+ * EthioDeploy injects MySQL credentials through DATABASE_URL.
+ * A local config.php remains supported for non-EthioDeploy hosting.
+ */
 $configFile = dirname(__DIR__) . '/config.php';
-if (!file_exists($configFile)) {
-    http_response_code(503);
-    exit('DESNY is not configured yet. Copy config.example.php to config.php and complete the setup instructions in README.md.');
+$config = file_exists($configFile) ? require $configFile : [];
+if (!is_array($config)) {
+    http_response_code(500);
+    exit('DESNY configuration must return a PHP array.');
 }
-$config = require $configFile;
+
+$databaseUrl = getenv('DATABASE_URL');
+if ($databaseUrl !== false && trim($databaseUrl) !== '') {
+    $parts = parse_url($databaseUrl);
+    if (!is_array($parts) || empty($parts['host']) || empty($parts['path'])) {
+        http_response_code(500);
+        exit('DESNY could not parse DATABASE_URL. Check the MySQL addon configuration.');
+    }
+    $config['db'] = [
+        'host' => $parts['host'],
+        'port' => (int)($parts['port'] ?? 3306),
+        'name' => rawurldecode(ltrim($parts['path'], '/')),
+        'user' => rawurldecode($parts['user'] ?? ''),
+        'pass' => rawurldecode($parts['pass'] ?? ''),
+        'charset' => 'utf8mb4',
+    ];
+}
+
+if (empty($config['db']['host']) || empty($config['db']['name']) || !isset($config['db']['user'], $config['db']['pass'])) {
+    http_response_code(503);
+    exit('DESNY database is not configured. Add the MySQL addon so EthioDeploy provides DATABASE_URL.');
+}
+
+$config['app'] = array_merge([
+    'name' => 'DESNY',
+    'base_url' => getenv('APP_URL') ?: '',
+    'timezone' => 'Africa/Lagos',
+    'session_name' => 'DESNYSESSID',
+], $config['app'] ?? []);
+if (($url = getenv('APP_URL')) !== false && $url !== '') {
+    $config['app']['base_url'] = $url;
+}
+if (empty($config['app']['base_url'])) {
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $config['app']['base_url'] = 'https://' . $host;
+}
+$config['ai'] = array_merge([
+    'provider' => 'openrouter',
+    'api_key' => getenv('OPENROUTER_API_KEY') ?: '',
+    'model' => getenv('OPENROUTER_MODEL') ?: 'openai/gpt-4o-mini',
+], $config['ai'] ?? []);
+if (($key = getenv('OPENROUTER_API_KEY')) !== false && $key !== '') {
+    $config['ai']['api_key'] = $key;
+}
+if (($model = getenv('OPENROUTER_MODEL')) !== false && $model !== '') {
+    $config['ai']['model'] = $model;
+}
+
 date_default_timezone_set($config['app']['timezone'] ?? 'Africa/Lagos');
 session_name($config['app']['session_name'] ?? 'DESNYSESSID');
-session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),'httponly'=>true,'samesite'=>'Lax']);
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 session_start();
 
 function db(): PDO {
@@ -16,8 +78,14 @@ function db(): PDO {
     global $config;
     if ($pdo instanceof PDO) return $pdo;
     $d = $config['db'];
-    $dsn = 'mysql:host='.$d['host'].';dbname='.$d['name'].';charset='.($d['charset'] ?? 'utf8mb4');
-    $pdo = new PDO($dsn, $d['user'], $d['pass'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES=>false]);
+    $port = (int)($d['port'] ?? 3306);
+    $dsn = 'mysql:host=' . $d['host'] . ';port=' . $port . ';dbname=' . $d['name'] . ';charset=' . ($d['charset'] ?? 'utf8mb4');
+    $pdo = new PDO($dsn, $d['user'], $d['pass'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+        PDO::ATTR_TIMEOUT => 5,
+    ]);
     return $pdo;
 }
 function e(?string $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }

@@ -1,0 +1,30 @@
+DESNY — ETHIODEPLOY DATABASE + HEALTH CHECK FIX
+
+FILES
+- schema.sql: import this into the project's MySQL addon.
+- health.php: public lightweight health endpoint.
+- includes/bootstrap.php: replacement bootstrap that reads EthioDeploy's DATABASE_URL.
+
+INSTALL / UPDATE
+1. Copy schema.sql to the repository root (replace the existing copy only if you intend to use this same schema).
+2. Copy health.php to the repository root.
+3. Replace includes/bootstrap.php with the supplied version.
+4. Commit and push these changes to GitHub.
+5. In EthioDeploy, open the DESNY project > Addons > Add MySQL. Wait until the database is ready. EthioDeploy injects DATABASE_URL automatically.
+6. Open the project's Database tab and use Import to upload schema.sql. Alternatively, use the SQL editor and execute the contents of schema.sql.
+7. In Settings, set Health Check Path to /health.php. This endpoint returns HTTP 200 without querying MySQL.
+8. Redeploy. Test https://YOUR-PROJECT.ethiodeploy.app/health.php; it should return JSON with status "ok".
+9. After the database schema is imported, open the site root and complete first-time setup at /install.php.
+10. Create your admin account. Then remove install.php from the repository and push again.
+
+ENVIRONMENT VARIABLES
+- DATABASE_URL: supplied automatically by the MySQL addon. Do not create this manually or paste its password into GitHub.
+- APP_URL: optional; set to https://YOUR-PROJECT.ethiodeploy.app after the project URL exists.
+- OPENROUTER_API_KEY: optional secret for AI features.
+- OPENROUTER_MODEL: optional; defaults to openai/gpt-4o-mini.
+
+IMPORTANT ETHIODEPLOY NOTES
+- EthioDeploy runs PHP with nginx/PHP-FPM. .htaccess is ignored.
+- The repo must have index.php at its root. The current DESNY GitHub repository does.
+- Files written to the app container are not persistent across deploys. The current app's profile/banner uploads to local uploads/ will need object storage or another persistent upload solution before relying on them in production.
+- health.php checks that PHP is serving requests; it intentionally does not check MySQL. Test the database by loading the app after importing schema.sql.
