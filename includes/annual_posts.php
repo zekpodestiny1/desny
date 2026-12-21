@@ -109,15 +109,28 @@ function desny_seed_annual_publications(): int {
  ['Social psychology','How groups influence decisions','Explain conformity, social proof, groupthink, norms, identity, bystander effect'],
  ['Global affairs','How countries cooperate and compete','Explain diplomacy, treaties, sanctions, trade blocs, soft power, international institutions'],
  ['Career development','How to build proof of competence','Explain deliberate practice, feedback, project evidence, mentorship, specialisation, lifelong learning']
- ]
+ ];
     $lenses=['Define the core concept in plain language','Correct a common misconception with evidence','Show a practical example from everyday life','Explain the history or origin of the idea','Compare two related concepts people confuse','Give a simple experiment or exercise to understand it','Explain when the concept is useful and where its limits are'];
     $calendarInsert=db()->prepare("INSERT IGNORE INTO editorial_calendar(publish_date,category,theme,angle,occasion,status) VALUES(?,?,?,?,NULL,'planned')");
     $calendarDate=new DateTimeImmutable('2027-01-01',new DateTimeZone('Africa/Lagos'));
     $calendarEnd=new DateTimeImmutable('2028-01-01',new DateTimeZone('Africa/Lagos'));
+    $occasions=[
+      '2027-01-01'=>'New Year: the Gregorian calendar is a civil calendar; its year numbering and leap-year rules developed through centuries of calendar reform.',
+      '2027-02-14'=>'Valentine’s Day: explore how a Christian feast day, medieval literature and modern commercial customs became connected over time.',
+      '2027-03-08'=>'International Women’s Day: understand its roots in labour movements and campaigns for women’s rights.',
+      '2027-03-22'=>'World Water Day: learn why safe water access involves infrastructure, public health and resource management.',
+      '2027-03-28'=>'Easter Sunday: reflect on the central Christian claim of the resurrection and distinguish the biblical accounts from later cultural customs.',
+      '2027-05-01'=>'Workers’ Day: learn how organised labour movements shaped working-hour standards and workplace protections.',
+      '2027-06-05'=>'World Environment Day: consider how ecosystems, consumption and public policy interact.',
+      '2027-10-05'=>'World Teachers’ Day: explore why feedback and retrieval practice matter in effective learning.',
+      '2027-12-10'=>'Human Rights Day: revisit the idea that basic rights belong to people by virtue of being human.',
+      '2027-12-25'=>'Christmas: consider the historical development of the celebration and distinguish biblical text from later traditions.'
+    ];
     $dayIndex=0;
     for($d=$calendarDate;$d<$calendarEnd;$d=$d->modify('+1 day')) {
-        $week=intdiv($dayIndex,7);$theme=$themes[$week%count($themes)];
-        $calendarInsert->execute([$d->format('Y-m-d'),$theme[0],$theme[1],$lenses[$dayIndex%7].' — '.$theme[2]]);
+        $ymd=$d->format('Y-m-d');$week=intdiv($dayIndex,7);$theme=$themes[$week%count($themes)];
+        $calendarInsert->execute([$ymd,$theme[0],$theme[1],$lenses[$dayIndex%7].' — '.$theme[2]]);
+        if(isset($occasions[$ymd])) db()->prepare("UPDATE editorial_calendar SET occasion=? WHERE publish_date=?")->execute([$occasions[$ymd],$ymd]);
         $dayIndex++;
     }
     $start=new DateTimeImmutable('2027-01-01 00:00:00',new DateTimeZone('Africa/Lagos'));
