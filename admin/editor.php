@@ -1,13 +1,8 @@
 <?php
 require __DIR__.'/../includes/bootstrap.php';require_admin();$adminTitle='Create a publication';$error='';$draft=['title'=>'','body'=>'','category'=>'Personal Philosophy','hashtags'=>'#zekpodestiny #desny101'];
-function ai_generate_post(string $topic,string $category): string {
- global $config;
- $key=$config['ai']['api_key']??'';if(!$key||str_contains($key,'PUT_'))throw new RuntimeException('Add your OpenRouter API key in config.php before using AI generation.');
- $profile='You are the editorial voice assistant for Zekpo Destiny (@desny101), a Nigerian filmmaker and technology entrepreneur. His content pillars are Christian faith and logical biblical reflection; technology, programming, innovation and entrepreneurship; filmmaking and storytelling; teaching and mentorship; Stoicism, discipline and personal philosophy. Write thoughtful, specific, grounded posts. Avoid generic motivational clichés, fake personal experiences, invented claims, excessive emojis and corporate jargon. Sound intelligent, direct, warm and human. Do not pretend to be the person or claim facts not supplied.';
- $prompt='Create one original text-only social post for this profile. Category: '.$category.'. Topic or direction: '.($topic?:'Choose a fresh, relevant angle from the category.').'. Keep it roughly 60–110 words, with a strong opening and one clear idea. Include #zekpodestiny and #desny101 plus at most two relevant hashtags. Return only the post text, no explanation or title.';
- $payload=json_encode(['model'=>$config['ai']['model']??'openai/gpt-4o-mini','messages'=>[['role'=>'system','content'=>$profile],['role'=>'user','content'=>$prompt]],'temperature'=>0.85,'max_tokens'=>350]);
- $ch=curl_init('https://openrouter.ai/api/v1/chat/completions');curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$key,'Content-Type: application/json','HTTP-Referer'=>rtrim($config['app']['base_url'],'/'),'X-Title'=>'DESNY Publishing Studio'],CURLOPT_POSTFIELDS=>$payload,CURLOPT_TIMEOUT=>45]);$raw=curl_exec($ch);$status=curl_getinfo($ch,CURLINFO_HTTP_CODE);$err=curl_error($ch);curl_close($ch);if($raw===false)throw new RuntimeException('AI connection failed: '.$err);$data=json_decode($raw,true);if($status>=400)throw new RuntimeException($data['error']['message']??'AI provider returned an error.');return trim($data['choices'][0]['message']['content']??'') ?: throw new RuntimeException('The AI returned an empty response.');
-}
+require_once __DIR__.'/../includes/ai.php';
+function ai_generate_post(string $topic,string $category): string { return desny_ai_generate($topic,$category); }
+
 if($_SERVER['REQUEST_METHOD']==='POST'){
  csrf_check();$mode=$_POST['mode']??'save';$draft=['title'=>trim($_POST['title']??''),'body'=>trim($_POST['body']??''),'category'=>trim($_POST['category']??'Personal Philosophy'),'hashtags'=>trim($_POST['hashtags']??'#zekpodestiny #desny101')];
  if($mode==='generate'){try{$draft['body']=ai_generate_post(trim($_POST['topic']??''),$draft['category']);$draft['title']=$draft['title']?:'';flash('success','AI draft generated. Review and edit it before publishing.');}catch(Throwable $t){$error=$t->getMessage();}}
