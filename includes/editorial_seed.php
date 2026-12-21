@@ -29,6 +29,6 @@ function desny_seed_conversation_knowledge(): void {
  ['Reasoning standard','writing_preference','Distinguish established facts, interpretations, personal beliefs and unresolved questions. For religious or historical claims, acknowledge uncertainty and context instead of presenting disputed explanations as settled fact.'],
  ['Personal philosophy','ongoing_question','The owner explores Stoicism, Christian theology, biblical interpretation, society and critical thinking. Do not invent a settled position where the conversation has not established one.']
  ];
- $q=db()->prepare("INSERT INTO ai_knowledge(area,knowledge_type,content) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM ai_knowledge WHERE area=? AND content=?)");
+ $q=db()->prepare("INSERT INTO ai_knowledge(area,knowledge_type,content) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM ai_knowledge WHERE area=? AND content=?)");
  foreach($items as $x){$q->execute([$x[0],$x[1],$x[2],$x[0],$x[2]]);}
 }
