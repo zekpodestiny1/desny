@@ -12,8 +12,8 @@ A lightweight PHP/MySQL personal social network for Zekpo Destiny. It uses no fr
 - Private administrator studio for publications, comment moderation, inbox, profile and editorial knowledge.
 - Manual Google research workflow: search current topics, verify sources, then save selected notes in the private DESNY knowledge library.
 - Prewritten 2027 publishing calendar, scheduled for 00:00 Africa/Lagos. Sundays receive an additional topic publication alongside the faith/reset post; the first day of each month receives a separate monthly reset post.
-- Installable PWA shell, offline caching for public pages/assets, responsive card interactions, spring-like touch feedback, 3D hover tilt and reduced-motion support.
-- Profile and banner image uploads up to 25 MB each, subject to the hosting PHP configuration.
+- Installable PWA shell, offline caching for public pages/assets, responsive card interactions, spring-like touch feedback, 3D hover tilt, reduced-motion support and self-hosted Web Push alerts for new publications.
+- Profile, banner and publication image uploads up to 25 MB per image, subject to the hosting PHP configuration.
 
 ## Requirements
 
