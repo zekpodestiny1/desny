@@ -12,7 +12,8 @@ A lightweight PHP/MySQL application designed for conventional shared hosting/cPa
 - Private continuation links are generated at conversation creation. After the visitor has sent at least three messages, a save-link prompt is shown once per browser session. The link can be copied and used on another device.
 - Private administrator login, dashboard, publications, comments moderation, inbox and profile/social-link settings.
 - Local AI post generation through Ollama running on the owner's computer.
-- Optional daily AI draft generation through a hosting cron job. It creates drafts only; owner approval is required before publication.
+- A prewritten 365-day 2027 publication queue stored in MySQL and scheduled for 00:00 Africa/Lagos each day. Sunday posts follow a faith/reflection rhythm; Friday posts close the week; Saturday posts encourage rest; major annual observances receive contextual posts.
+- Automatic scheduled publishing through a hosting cron job. The annual queue is seeded idempotently: repeated cron runs do not create duplicates.
 - Responsive light interface with the approved palette: Midnight Navy `#101827`, Electric Blue `#2878F0`, White `#FFFFFF`, Silver Grey `#A7B0BE`.
 
 ## Requirements
@@ -43,7 +44,7 @@ Enable **Daily automatic draft** under Admin → Profile & settings. Then create
 /usr/local/bin/php /home/CPANEL_USER/public_html/cron/daily_generate.php
 ```
 
-The PHP binary and home path vary by host. Use the exact PHP CLI path shown by your hosting provider. Configure the account timezone as Africa/Lagos if your panel supports it. The cron checks that no post/draft has already been created that day and creates a **draft**, not a public post. Add a second cron every 5 minutes for scheduled publishing, using the same PHP path and the file `cron/publish_scheduled.php`.
+The PHP binary and home path vary by host. Use the exact PHP CLI path shown by your hosting provider. Configure the account timezone as Africa/Lagos if your panel supports it. The cron checks that no post/draft has already been created that day and creates a **draft**, not a public post. The publishing cron above handles the full queue.
 
 ## Important implementation notes
 
