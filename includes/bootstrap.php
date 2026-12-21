@@ -48,19 +48,7 @@ if (empty($config['app']['base_url'])) {
     $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
     $config['app']['base_url'] = 'https://' . $host;
 }
-$config['ai'] = array_merge([
-    'provider' => 'openrouter',
-    'api_key' => getenv('OPENROUTER_API_KEY') ?: '',
-    'model' => getenv('OPENROUTER_MODEL') ?: 'openai/gpt-4o-mini',
-], $config['ai'] ?? []);
-if (($key = getenv('OPENROUTER_API_KEY')) !== false && $key !== '') {
-    $config['ai']['api_key'] = $key;
-}
-if (($model = getenv('OPENROUTER_MODEL')) !== false && $model !== '') {
-    $config['ai']['model'] = $model;
-}
-
-date_default_timezone_set($config['app']['timezone'] ?? 'Africa/Lagos');
+$config['ai'] = ['mode' => 'local-browser'];\n\ndate_default_timezone_set($config['app']['timezone'] ?? 'Africa/Lagos');
 session_name($config['app']['session_name'] ?? 'DESNYSESSID');
 $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
