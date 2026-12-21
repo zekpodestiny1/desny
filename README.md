@@ -36,15 +36,19 @@ A lightweight PHP/MySQL application designed for conventional shared hosting/cPa
 8. Upload your profile picture and banner under Profile & settings. JPG, PNG and WebP images up to 4 MB are accepted. Ensure the `uploads/` folder is writable by PHP.
 9. Install Ollama on the computer used to administer DESNY. Run `ollama pull qwen2.5:0.5b`, then start Ollama with browser access allowed for `https://desny.ethiodeploy.app` using `OLLAMA_ORIGINS=https://desny.ethiodeploy.app`. Generate from Admin → Create a publication. The model runs on your computer; DESNY hosting does not call an AI provider.
 
-## Daily AI draft cron job
+## Automatic 2027 publishing
 
-Enable **Daily automatic draft** under Admin → Profile & settings. Then create a cron job in your hosting panel to run once daily, for example at 07:00 server time:
+Create this cron job in EthioDeploy and configure it to run **every minute**:
 
 ```bash
-/usr/local/bin/php /home/CPANEL_USER/public_html/cron/daily_generate.php
+/usr/local/bin/php /home/CPANEL_USER/public_html/cron/publish_scheduled.php
 ```
 
-The PHP binary and home path vary by host. Use the exact PHP CLI path shown by your hosting provider. Configure the account timezone as Africa/Lagos if your panel supports it. The cron checks that no post/draft has already been created that day and creates a **draft**, not a public post. The publishing cron above handles the full queue.
+On its first run, the script creates all 365 concise 2027 publications in MySQL, each scheduled for **00:00 Africa/Lagos**. On later runs it publishes posts whose scheduled time has arrived. The seeder is idempotent, so repeated runs do not create duplicates.
+
+The cron must be enabled and the hosting service must be running for automatic publishing to work. Minute-based cron scheduling means a post is released on the first cron execution at or after midnight. Confirm the PHP CLI path and project path with EthioDeploy.
+
+This schedule is prewritten content; it does not need an AI API, a local model or a device to remain online.
 
 ## Important implementation notes
 
