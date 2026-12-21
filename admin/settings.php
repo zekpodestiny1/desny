@@ -39,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect('settings.php');
         }
 
-        if ($upload['size'] > 4 * 1024 * 1024) {
-            flash('error', $label.' must be 4 MB or smaller.');
+        if ($upload['size'] > 25 * 1024 * 1024) {
+            flash('error', $label.' must be 25 MB or smaller.');
             redirect('settings.php');
         }
 
@@ -119,7 +119,7 @@ require __DIR__.'/_header.php';
             <label>Upload banner image<input type="file" name="banner_file" accept="image/jpeg,image/png,image/webp"><small class="muted">Current: <?=setting('banner_url')?'<a target="_blank" rel="noopener" href="'.e(setting('banner_url')).'">View image</a>':'No image uploaded'?></small></label>
         </div>
         <label>Location<input name="profile_location" value="<?=e(setting('profile_location','Nigeria'))?>"></label>
-        <p class="tiny muted">JPG, PNG or WebP · maximum 4 MB per image. EthioDeploy's application filesystem may be temporary; use persistent object storage before relying on uploaded images across redeploys.</p>
+        <p class="tiny muted">JPG, PNG or WebP · maximum 25 MB per image. Upload limits also depend on your hosting PHP configuration. EthioDeploy's application filesystem may be temporary; use persistent object storage before relying on uploaded images across redeploys.</p>
     </div>
     <div class="settings-section">
         <span class="eyebrow">CONNECT ELSEWHERE</span>
