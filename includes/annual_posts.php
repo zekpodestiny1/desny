@@ -150,16 +150,40 @@ function desny_seed_annual_publications(): int {
         $slug='desny-daily-'.str_replace('-','',$ymd);
         $find->execute([$slug]);
         $existing=$find->fetchColumn();
-        if($existing) {
-            $link->execute([(int)$existing,$ymd]);
-            continue;
-        }
-        [$title,$body,$category]=desny_annual_post_text($date,$day);
         $scheduled=$ymd.' 00:00:00';
-        $insert->execute([$title,$body,$category,'#zekpodestiny #desny101',$scheduled,$slug,$scheduled]);
-        $postId=(int)db()->lastInsertId();
-        $link->execute([$postId,$ymd]);
-        $made++;
+        if($existing) {
+            $postId=(int)$existing;
+            $link->execute([$postId,$ymd]);
+        } else {
+            [$title,$body,$category]=desny_annual_post_text($date,$day);
+            $insert->execute([$title,$body,$category,'#zekpodestiny #desny101',$scheduled,$slug,$scheduled]);
+            $postId=(int)db()->lastInsertId();
+            $link->execute([$postId,$ymd]);
+            $made++;
+        }
+
+        // Sundays retain their faith/reset publication and receive a second,
+        // independent learning note from the day's editorial calendar.
+        if((int)$date->format('w')===0) {
+            $extraSlug='desny-sunday-topic-'.str_replace('-','',$ymd);
+            $find->execute([$extraSlug]);
+            if(!$find->fetchColumn()) {
+                $extraBody="A second idea for today: {$day['theme']}. {$day['angle']}. Take one concept, test it against a real example and explain it in your own words. Clear understanding is more valuable than memorising impressive terminology. #zekpodestiny #desny101";
+                $insert->execute([$day['theme'], $extraBody, $day['category'], '#zekpodestiny #desny101', $scheduled, $extraSlug, $scheduled]);
+                $made++;
+            }
+        }
+        // The first day of every month gets a separate monthly reset message.
+        if((int)$date->format('j')===1) {
+            $extraSlug='desny-new-month-'.str_replace('-','',$ymd);
+            $find->execute([$extraSlug]);
+            if(!$find->fetchColumn()) {
+                $month=$date->format('F');
+                $extraBody="Welcome to {$month}. A new month is not a magic reset, but it is a useful checkpoint. Choose one priority that deserves consistent attention, one habit that needs tightening and one distraction you will reduce. Keep the plan realistic, review your progress weekly and let your actions—not announcements—define the month. #zekpodestiny #desny101";
+                $insert->execute(["Hello, {$month}", $extraBody, 'Life Observations', '#zekpodestiny #desny101', $scheduled, $extraSlug, $scheduled]);
+                $made++;
+            }
+        }
     }
     return $made;
 }
