@@ -5,6 +5,36 @@ declare(strict_types=1);
  * DESNY editorial AI service. Private knowledge is used as context only;
  * entries marked as ongoing questions are never presented as settled beliefs.
  */
+function desny_ai_install(): void {
+    static $ready = false;
+    if ($ready) return;
+    db()->exec("CREATE TABLE IF NOT EXISTS ai_knowledge (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      area VARCHAR(80) NOT NULL,
+      knowledge_type ENUM('established_belief','experience','expertise','ongoing_question','writing_preference','private_context') NOT NULL DEFAULT 'experience',
+      content TEXT NOT NULL,
+      is_active TINYINT(1) NOT NULL DEFAULT 1,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX(area,is_active), INDEX(knowledge_type,is_active)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    db()->exec("CREATE TABLE IF NOT EXISTS editorial_calendar (
+      id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+      publish_date DATE NOT NULL UNIQUE,
+      category VARCHAR(80) NOT NULL,
+      theme VARCHAR(180) NOT NULL,
+      angle TEXT NOT NULL,
+      occasion VARCHAR(180) NULL,
+      status ENUM('planned','drafted','approved','scheduled','published','skipped') NOT NULL DEFAULT 'planned',
+      post_id BIGINT UNSIGNED NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      INDEX(status,publish_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $ready = true;
+}
+desny_ai_install();
+
 function desny_ai_context(): string {
     $rows = db()->query("SELECT area, knowledge_type, content FROM ai_knowledge WHERE is_active=1 ORDER BY FIELD(knowledge_type,'established_belief','expertise','experience','writing_preference','ongoing_question','private_context'), area, id DESC LIMIT 80")->fetchAll();
     $groups = [];
