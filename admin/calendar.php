@@ -1,5 +1,5 @@
 <?php
-require __DIR__.'/../includes/bootstrap.php';require_admin();require_once __DIR__.'/../includes/ai.php';
+require __DIR__.'/../includes/bootstrap.php';require_admin();require_once __DIR__.'/../includes/knowledge.php';
 $adminTitle='Editorial calendar';
 function desny_calendar_seed(): void {
  $themes=[
