@@ -2,7 +2,7 @@
 require __DIR__.'/includes/bootstrap.php';
 $pageTitle='DESNY — '.owner_name();
 $visitorHash=hash('sha256',$_COOKIE['desny_visitor']??'');
-$sql="SELECT p.*, (SELECT COUNT(*) FROM likes l WHERE l.post_id=p.id) likes_count, (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id AND c.status='approved') comments_count, EXISTS(SELECT 1 FROM likes mine WHERE mine.post_id=p.id AND mine.visitor_hash=?) liked FROM posts p WHERE p.status='published' AND (p.published_at IS NULL OR p.published_at<=NOW()) ORDER BY COALESCE(p.published_at,p.created_at) DESC LIMIT 30";
+$sql="SELECT p.*, (SELECT COUNT(*) FROM likes l WHERE l.post_id=p.id) likes_count, (SELECT COUNT(*) FROM comments c WHERE c.post_id=p.id AND c.status<>'hidden') comments_count, EXISTS(SELECT 1 FROM likes mine WHERE mine.post_id=p.id AND mine.visitor_hash=?) liked FROM posts p WHERE p.status='published' AND (p.published_at IS NULL OR p.published_at<=NOW()) ORDER BY COALESCE(p.published_at,p.created_at) DESC LIMIT 30";
 $q=db()->prepare($sql);$q->execute([$visitorHash]);$posts=$q->fetchAll();
 require __DIR__.'/includes/header.php';
 ?>
