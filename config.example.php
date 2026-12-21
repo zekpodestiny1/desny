@@ -14,9 +14,4 @@ return [
         'timezone' => 'Africa/Lagos',
         'session_name' => 'DESNYSESSID',
     ],
-    'ai' => [
-        'provider' => 'openrouter',
-        'api_key' => 'PUT_OPENROUTER_API_KEY_HERE',
-        'model' => 'openai/gpt-4o-mini',
-    ],
 ];
