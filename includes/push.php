@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function desny_b64url_encode(string $value): string { return rtrim(strtr(base64_encode($value), '+/', '-_'), '='); }
 function desny_b64url_decode(string $value): string|false { return base64_decode(strtr($value, '-_', '+/').str_repeat('=', (4-strlen($value)%4)%4), true); }
-function desny_push_setting(string $key): string {
+function desny_push_allowed_host(string $host): bool {\n    $host=strtolower($host);return $host==='fcm.googleapis.com'||str_ends_with($host,'.push.services.mozilla.com')||str_ends_with($host,'.push.apple.com')||str_ends_with($host,'.notify.windows.com');\n}\nfunction desny_push_setting(string $key): string {
     $q=db()->prepare('SELECT setting_value FROM settings WHERE setting_key=? LIMIT 1');$q->execute([$key]);return (string)($q->fetchColumn()?:'');
 }
 function desny_push_save_setting(string $key,string $value): void {
@@ -32,7 +32,7 @@ function desny_der_signature_to_raw(string $der): string {
 function desny_push_send_one(array $sub,array $message): bool {
     $privatePem=desny_push_setting('push_vapid_private');$public=desny_push_setting('push_vapid_public');
     if($privatePem===''||$public===''||!function_exists('curl_init'))return false;
-    $endpoint=(string)$sub['endpoint'];$parts=parse_url($endpoint);if(empty($parts['scheme'])||empty($parts['host']))return false;
+    $endpoint=(string)$sub['endpoint'];$parts=parse_url($endpoint);if(empty($parts['scheme'])||$parts['scheme']!=='https'||empty($parts['host'])||!desny_push_allowed_host($parts['host']))return false;
     $aud=$parts['scheme'].'://'.$parts['host'].(isset($parts['port'])?':'.$parts['port']:'');
     $uaRaw=desny_b64url_decode((string)$sub['p256dh']);$auth=desny_b64url_decode((string)$sub['auth_secret']);if($uaRaw===false||strlen($uaRaw)!==65||$auth===false)return false;
     $spki=hex2bin('3059301306072A8648CE3D020106082A8648CE3D030107034200').$uaRaw;
