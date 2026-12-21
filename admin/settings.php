@@ -7,7 +7,7 @@ $fields = [
     'owner_name', 'owner_handle', 'tagline', 'bio', 'profile_location',
     'avatar_url', 'banner_url', 'social_whatsapp', 'social_facebook',
     'social_instagram', 'social_x', 'social_linkedin', 'social_tiktok',
-    'social_youtube', 'daily_auto_enabled'
+    'social_youtube'
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -91,9 +91,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $query = db()->prepare('INSERT INTO settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
     foreach ($fields as $field) {
         $value = trim($_POST[$field] ?? '');
-        if ($field === 'daily_auto_enabled') {
-            $value = isset($_POST[$field]) ? '1' : '0';
-        }
         $query->execute([$field, $value]);
     }
 
@@ -127,15 +124,6 @@ require __DIR__.'/_header.php';
         <?php foreach(['whatsapp'=>'WhatsApp link (use https://wa.me/...)','facebook'=>'Facebook profile URL','instagram'=>'Instagram profile URL','x'=>'X profile URL','linkedin'=>'LinkedIn profile URL','tiktok'=>'TikTok profile URL','youtube'=>'YouTube channel URL'] as $key=>$label): ?>
             <label><?=e($label)?><input name="social_<?=$key?>" value="<?=e(setting('social_'.$key))?>" placeholder="https://..."></label>
         <?php endforeach; ?>
-    </div>
-    <div class="settings-section">
-        <span class="eyebrow">AUTOMATION</span>
-        <h2>Scheduled publishing</h2>
-        <label class="toggle-line">
-            <span><strong>Enable daily publishing queue</strong><small>DESNY releases prewritten calendar publications on their scheduled dates.</small></span>
-            <input type="checkbox" name="daily_auto_enabled" value="1" <?=setting('daily_auto_enabled')==='1'?'checked':''?>>
-        </label>
-        <p class="tiny muted">Scheduled releases require the DESNY publishing task to run on your host. The annual calendar is prewritten; no Ollama installation or AI API is needed.</p>
     </div>
     <button class="btn primary">Save settings</button>
 </form>
