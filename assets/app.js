@@ -66,5 +66,27 @@
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone;if(ios&&nudge&&!dismissed)setTimeout(()=>{nudge.hidden=false;if(install)install.textContent='How to install';},2600);
   if(install)install.addEventListener('click',async()=>{if(ios){window.alert('To install DESNY: tap the Share button in Safari, then choose “Add to Home Screen”.');return;}if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;if(nudge)nudge.hidden=true;});
   if(dismiss)dismiss.addEventListener('click',()=>{sessionStorage.setItem('desny-install-dismissed','1');nudge.hidden=true;});
-  if('serviceWorker' in navigator&&/^https:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}
+
+  const notifyButton=$('#enable-notifications');
+  if(notifyButton){
+    const supported='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+    if(!supported)notifyButton.hidden=true;
+    notifyButton.addEventListener('click',async()=>{
+      notifyButton.disabled=true;const original=notifyButton.textContent;notifyButton.textContent='Connecting…';
+      try{
+        const key=document.querySelector('meta[name="desny-vapid-key"]')?.content;
+        if(!key)throw new Error('Notification keys are not configured.');
+        const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Notification permission was not granted.');
+        const registration=await navigator.serviceWorker.ready;
+        const decode=value=>{const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));};
+        let subscription=await registration.pushManager.getSubscription();
+        if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(key)});
+        const fd=new FormData();fd.append('csrf',document.querySelector('meta[name="desny-csrf"]')?.content||notifyButton.dataset.csrf);fd.append('subscription',JSON.stringify(subscription));
+        const response=await fetch('/push.php',{method:'POST',body:fd,credentials:'same-origin'});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Could not save this device.');
+        notifyButton.textContent='✓ Alerts enabled';notifyButton.classList.add('is-enabled');
+      }catch(error){notifyButton.textContent=error.message||'Could not enable alerts';setTimeout(()=>{notifyButton.textContent=original;},3500);}
+      finally{notifyButton.disabled=false;}
+    });
+  }
+\n  if('serviceWorker' in navigator&&/^https:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}
 })();
