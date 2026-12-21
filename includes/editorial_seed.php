@@ -14,8 +14,8 @@ function desny_seed_december_learning(): void {
  ['2026-12-31','Personal finance','Why inflation reduces purchasing power','Inflation is a sustained rise in the general price level, not simply the price of one item increasing. When prices rise faster than income, the same amount of money buys fewer goods and services. If an item costs ₦1,000 and its price rises by 10%, it costs ₦1,100; ₦1,000 now buys less of it. This is why financial planning must consider purchasing power, not only the number shown in an account. #zekpodestiny #desny101']
  ];
  $post=db()->prepare("INSERT IGNORE INTO posts(title,body,category,hashtags,status,slug,created_at) VALUES(?,?,?,?, 'draft',?,?)");
- $cal=db()->prepare("INSERT IGNORE INTO editorial_calendar(publish_date,category,theme,angle,status) VALUES(?,?,?,?, 'drafted')");
- foreach($posts as $p){$slug='learn-'.str_replace('-','',$p[0]);$post->execute([$p[2],$p[3],$p[1],'#zekpodestiny #desny101',$slug,$p[0].' 08:00:00']);$cal->execute([$p[0],$p[1],$p[2],'Ready-made educational seed post; review for accuracy and voice.']);}
+ $cal=db()->prepare("INSERT IGNORE INTO editorial_calendar(publish_date,category,theme,angle,status,post_id) VALUES(?,?,?,?, 'drafted',?)");
+ foreach($posts as $p){$slug='learn-'.str_replace('-','',$p[0]);$post->execute([$p[2],$p[3],$p[1],'#zekpodestiny #desny101',$slug,$p[0].' 08:00:00']);$find=db()->prepare('SELECT id FROM posts WHERE slug=? LIMIT 1');$find->execute([$slug]);$postId=(int)$find->fetchColumn();$cal->execute([$p[0],$p[1],$p[2],'Ready-made educational seed post; review for accuracy and voice.',$postId]);}
 }
 function desny_seed_conversation_knowledge(): void {
  $items=[
