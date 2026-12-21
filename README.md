@@ -52,7 +52,7 @@ The queue is prewritten and does not require an AI service or a device to remain
 - Anonymous and named comments enter moderation before public display.
 - Private conversation links are bearer secrets; anyone who has the link can access that conversation.
 - The PWA caches public pages and static assets only. Admin pages, conversations and private endpoints are excluded.
-- The service worker can display Web Push events when a push provider sends them; full background push delivery still requires subscription storage and a configured server-side sender.
+- Visitors can opt into Web Push alerts. DESNY stores device subscriptions and sends a notification when scheduled publications go live; delivery still depends on browser permission, platform support and the host's outbound HTTPS access.
 - Social links open external services. DESNY does not publish directly to those networks.
 - Back up the database and `config.php`; never commit production credentials.
 
