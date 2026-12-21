@@ -101,5 +101,5 @@ function rate_limit(string $key, int $limit=8, int $seconds=60): bool {
 function owner_name(): string { return setting('owner_name','Zekpo Destiny'); }
 function owner_handle(): string { return setting('owner_handle','@desny101'); }
 function avatar_url(): string { return setting('avatar_url',''); }
-function verify_badge(): string { return '<span class="verified" title="Verified on DESNY" aria-label="Verified on DESNY">✓</span>'; }
+function verify_badge(): string { return '<span class="verified" title="Verified on DESNY" aria-label="Verified on DESNY"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.2 3.1 3.1 6.5-6.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
 function post_excerpt(string $text, int $length=180): string { $text=trim(strip_tags($text)); return mb_strlen($text)>$length ? mb_substr($text,0,$length).'…' : $text; }
