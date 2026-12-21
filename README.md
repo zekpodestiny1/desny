@@ -11,7 +11,7 @@ A lightweight PHP/MySQL application designed for conventional shared hosting/cPa
 - Guest private conversations: visitors choose a display name and message without creating an account.
 - Private continuation links are generated at conversation creation. After the visitor has sent at least three messages, a save-link prompt is shown once per browser session. The link can be copied and used on another device.
 - Private administrator login, dashboard, publications, comments moderation, inbox and profile/social-link settings.
-- OpenRouter AI manual post generation.
+- Local AI post generation through Ollama running on the owner's computer.
 - Optional daily AI draft generation through a hosting cron job. It creates drafts only; owner approval is required before publication.
 - Responsive light interface with the approved palette: Midnight Navy `#101827`, Electric Blue `#2878F0`, White `#FFFFFF`, Silver Grey `#A7B0BE`.
 
@@ -27,13 +27,13 @@ A lightweight PHP/MySQL application designed for conventional shared hosting/cPa
 
 1. Create a MySQL database and database user in your hosting control panel. Grant that user full privileges on the new database.
 2. Upload the contents of this folder into your domain's document root (often `public_html/`).
-3. Rename `config.example.php` to `config.php` and enter the database credentials and full site URL. Keep the OpenRouter key private in this file; never paste it into browser JavaScript.
+3. Configure database credentials and the full site URL. No hosted AI API key is used.
 4. Import `schema.sql` into the new database using phpMyAdmin or your host's database tool.
 5. Visit `https://your-domain.com/install.php` and create your administrator username and a strong password (12+ characters).
 6. Immediately delete `install.php` from the server after successful setup.
 7. Visit `/admin/login.php`, sign in, and open Profile & settings to update your biography and social links.
 8. Upload your profile picture and banner under Profile & settings. JPG, PNG and WebP images up to 4 MB are accepted. Ensure the `uploads/` folder is writable by PHP.
-9. Add your OpenRouter API key and model in `config.php` to enable AI generation.
+9. Install Ollama on the computer used to administer DESNY. Run `ollama pull qwen2.5:0.5b`, then start Ollama with browser access allowed for `https://desny.ethiodeploy.app` using `OLLAMA_ORIGINS=https://desny.ethiodeploy.app`. Generate from Admin → Create a publication. The model runs on your computer; DESNY hosting does not call an AI provider.
 
 ## Daily AI draft cron job
 
