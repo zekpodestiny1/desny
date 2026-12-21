@@ -77,6 +77,18 @@ function db(): PDO {
     ]);
     return $pdo;
 }
+function ensure_post_media_schema(): void {
+    static $checked=false;if($checked)return;$checked=true;
+    try {
+        $exists=db()->query("SHOW TABLES LIKE 'posts'")->fetchColumn();
+        if(!$exists)return;
+        db()->query('SELECT image_url FROM posts LIMIT 0');
+    } catch(Throwable $e) {
+        try { db()->exec('ALTER TABLE posts ADD COLUMN image_url VARCHAR(500) NULL AFTER body'); }
+        catch(Throwable $ignored) { error_log('DESNY media schema migration: '.$ignored->getMessage()); }
+    }
+}
+ensure_post_media_schema();
 function e(?string $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function setting(string $key, string $default=''): string {
     static $cache = null;
