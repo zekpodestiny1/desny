@@ -10,8 +10,8 @@ function desny_ai_install(): void {
 desny_ai_install();
 function desny_ai_storage():array{$n=(int)db()->query("SELECT COALESCE(SUM(OCTET_LENGTH(content)),0) FROM ai_knowledge")->fetchColumn();return ['used'=>$n,'limit'=>157286400,'percent'=>min(100,round($n/157286400*100,2))];}
 function desny_ai_context():string{
- $rows=db()->query("SELECT area,knowledge_type,content FROM ai_knowledge WHERE is_active=1 AND knowledge_type<>'private_context' ORDER BY FIELD(knowledge_type,'established_belief','expertise','experience','writing_preference','ongoing_question'),area,id DESC LIMIT 120")->fetchAll();$groups=[];
- foreach($rows as $r){$k=strtoupper(str_replace('_',' ',$r['knowledge_type']));$groups[$k][]='['.$r['area'].'] '.mb_substr($r['content'],0,5000);}
+ $rows=db()->query("SELECT area,knowledge_type,content FROM ai_knowledge WHERE is_active=1 AND knowledge_type<>'private_context' ORDER BY FIELD(knowledge_type,'established_belief','expertise','experience','writing_preference','ongoing_question'),area,id DESC LIMIT 24")->fetchAll();$groups=[];
+ foreach($rows as $r){$k=strtoupper(str_replace('_',' ',$r['knowledge_type']));$groups[$k][]='['.$r['area'].'] '.mb_substr($r['content'],0,1500);}
  $out=[];foreach($groups as $k=>$items)$out[]=$k.":\n- ".implode("\n- ",$items);return implode("\n\n",$out);
 }
 function desny_ai_messages(string $topic,string $category):array{
