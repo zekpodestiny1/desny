@@ -63,7 +63,8 @@
   const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   const dismissed=sessionStorage.getItem('desny-install-dismissed');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(nudge&&!isStandalone&&!dismissed)setTimeout(()=>{nudge.hidden=false;},1800);});
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone;if(ios&&nudge&&!dismissed)setTimeout(()=>{nudge.hidden=false;if(install)install.textContent='How to install';},2600);\n  if(install)install.addEventListener('click',async()=>{if(ios){window.alert('To install DESNY: tap the Share button in Safari, then choose “Add to Home Screen”.');return;}if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;if(nudge)nudge.hidden=true;});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone;if(ios&&nudge&&!dismissed)setTimeout(()=>{nudge.hidden=false;if(install)install.textContent='How to install';},2600);
+  if(install)install.addEventListener('click',async()=>{if(ios){window.alert('To install DESNY: tap the Share button in Safari, then choose “Add to Home Screen”.');return;}if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;if(nudge)nudge.hidden=true;});
   if(dismiss)dismiss.addEventListener('click',()=>{sessionStorage.setItem('desny-install-dismissed','1');nudge.hidden=true;});
   if('serviceWorker' in navigator&&/^https:/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}
 })();
