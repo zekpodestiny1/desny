@@ -1,7 +1,6 @@
 <?php
 // Configure this job to run every minute in EthioDeploy's cron scheduler.
 require dirname(__DIR__).'/includes/bootstrap.php';
-require_once dirname(__DIR__).'/includes/ai.php';
 require_once dirname(__DIR__).'/includes/annual_posts.php';
 require_once dirname(__DIR__).'/includes/push.php';
 
