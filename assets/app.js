@@ -39,46 +39,50 @@
     else{try{await navigator.clipboard.writeText(title+'\n'+text+'\n'+url);btn.textContent='Post link copied ✓';}catch(e){window.prompt('Copy this post link:',url);}}
   }));
   document.querySelectorAll('[data-download-card]').forEach(btn=>btn.addEventListener('click',async()=>{
-    const card=document.getElementById('share-card-'+btn.dataset.downloadCard);if(!card)return;
-    const title=card.dataset.title||'A note from DESNY',body=card.dataset.body||'',tags=card.dataset.hashtags||'';
-    const name=card.dataset.name||'Zekpo Destiny',handle=card.dataset.handle||'@desny101',avatar=card.dataset.avatar||'';
-    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');canvas.width=1080;
-    let avatarImage=null;
-    if(avatar){try{avatarImage=new Image();await new Promise((resolve,reject)=>{avatarImage.onload=resolve;avatarImage.onerror=reject;avatarImage.src=avatar;});}catch(e){avatarImage=null;}}
-    const ax=82,ay=76,r=58,identityX=225,dividerY=222,contentTop=278,maxWidth=916;
-    const wrap=(txt,font,max)=>{c.font=font;const lines=[];String(txt??'').replace(/\r/g,'').split('\n').forEach(p=>{if(!p){lines.push('');return;}let line='';for(const word of p.split(/\s+/)){let candidate=line?line+' '+word:word;if(c.measureText(candidate).width>max&&line){lines.push(line);line=word;}else line=candidate;}if(line)lines.push(line);});return lines;};
-    const fullText=(title?title+'\n\n':'')+body;
-    let fontSize=38,bodyLines=[],tagLines=[],lineHeight=47,tagSize=23,contentHeight=0;
-    // First compress typography to fit a standard portrait share-card; if necessary, extend the card rather than omit words.
-    for(;fontSize>=23;fontSize-=1){
-      lineHeight=Math.round(fontSize*1.28);
-      bodyLines=wrap(fullText,fontSize+'px Arial',maxWidth);
-      tagSize=Math.max(16,Math.round(fontSize*.62));
-      tagLines=tags?wrap(tags,'bold '+tagSize+'px Arial',maxWidth):[];
-      contentHeight=bodyLines.reduce((n,line)=>n+(line===''?Math.round(lineHeight*.48):lineHeight),0)+(tagLines.length?22+tagLines.length*Math.round(tagSize*1.5):0);
-      if(contentTop+contentHeight+75<=1350)break;
-    }
-    const footerY=contentTop+contentHeight+45;
-    canvas.height=Math.max(1080,Math.min(1350,footerY+55),footerY+55);
-    c.fillStyle='#fff';c.fillRect(0,0,1080,canvas.height);
-    // Profile identity row matching the supplied reference.
-    c.save();c.beginPath();c.arc(ax+r,ay+r,r,0,Math.PI*2);c.clip();
-    if(avatarImage)c.drawImage(avatarImage,ax,ay,r*2,r*2);
-    else{c.fillStyle='#e8eef8';c.fillRect(ax,ay,r*2,r*2);c.fillStyle='#2878f0';c.font='bold 48px Arial';c.textAlign='center';c.fillText('ZD',ax+r,ay+76);}
-    c.restore();
-    c.textAlign='left';c.fillStyle='#111';c.font='bold 38px Arial';
-    let displayName=name;while(c.measureText(displayName).width>600&&displayName.length>8)displayName=displayName.slice(0,-2)+'…';
-    c.fillText(displayName,identityX,ay+48);
-    const bx=Math.min(identityX+c.measureText(displayName).width+27,950),by=ay+36;
-    c.beginPath();for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12,rad=i%2===0?21:17,x=bx+Math.cos(angle)*rad,y=by+Math.sin(angle)*rad;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fillStyle='#1d9bf0';c.fill();
-    c.strokeStyle='#fff';c.lineWidth=3.5;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(bx-8,by);c.lineTo(bx-2,by+7);c.lineTo(bx+9,by-8);c.stroke();
-    c.fillStyle='#737d8c';c.font='29px Arial';c.fillText(handle,identityX,ay+88);
-    c.strokeStyle='#edf0f4';c.lineWidth=2;c.beginPath();c.moveTo(82,dividerY);c.lineTo(998,dividerY);c.stroke();
-    let y=contentTop;c.textAlign='left';c.fillStyle='#111';c.font=fontSize+'px Arial';
-    bodyLines.forEach(line=>{if(!line){y+=Math.round(lineHeight*.48);return;}c.fillText(line,82,y);y+=lineHeight;});
-    if(tagLines.length){y+=22;c.fillStyle='#2376e8';c.font='bold '+tagSize+'px Arial';tagLines.forEach(line=>{if(line){c.fillText(line,82,y);y+=Math.round(tagSize*1.5);}else y+=tagSize;});}
-    c.fillStyle='#9aa3af';c.font='bold 20px Arial';c.fillText('DESNY',82,footerY);
-    const a=document.createElement('a');a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=canvas.toDataURL('image/png');a.click();
+    const source=btn.closest('.post-detail')||document.querySelector('#share-card-'+btn.dataset.downloadCard)?.closest('.post-detail');
+    if(!source){window.alert('The post content could not be found. Open the full post and try again.');return;}
+    const clone=source.cloneNode(true);
+    clone.querySelector('.post-actions')?.remove();
+    clone.querySelectorAll('[hidden]').forEach(el=>el.remove());
+    // Copy the browser's actual rendered styles into the export so the image mirrors the post on DESNY.
+    const copyStyles=(original,copy)=>{
+      if(original.nodeType!==1||copy.nodeType!==1)return;
+      const computed=getComputedStyle(original);
+      let css='';
+      for(let i=0;i<computed.length;i++){const key=computed[i];css+=key+':'+computed.getPropertyValue(key)+';';}
+      copy.setAttribute('style',css);
+      const a=original.children,b=copy.children;
+      for(let i=0;i<a.length;i++)if(b[i])copyStyles(a[i],b[i]);
+    };
+    copyStyles(source,clone);
+    clone.style.width='780px';
+    clone.style.maxWidth='none';
+    clone.style.height='auto';
+    clone.style.overflow='visible';
+    clone.style.margin='0';
+    clone.style.boxSizing='border-box';
+    clone.querySelectorAll('img').forEach(img=>{img.style.maxWidth='100%';img.style.height='auto';});
+    const stage=document.createElement('div');
+    stage.style.cssText='position:fixed;left:-12000px;top:0;width:780px;background:#fff;z-index:-1;overflow:visible;';
+    stage.append(clone);document.body.append(stage);
+    try{
+      await document.fonts.ready;
+      await Promise.all([...clone.querySelectorAll('img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+      const height=Math.ceil(clone.getBoundingClientRect().height);
+      if(!height)throw new Error('The post could not be measured.');
+      const html='<div xmlns="http://www.w3.org/1999/xhtml" style="width:780px;background:#fff;">'+clone.outerHTML+'</div>';
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="780" height="'+height+'" viewBox="0 0 780 '+height+'"><foreignObject width="780" height="'+height+'">'+html+'</foreignObject></svg>';
+      const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);
+      try{
+        const image=new Image();
+        await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('This browser could not render the post card.'));image.src=url;});
+        const scale=2,canvas=document.createElement('canvas');canvas.width=780*scale;canvas.height=height*scale;
+        const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.scale(scale,scale);context.drawImage(image,0,0,780,height);
+        const png=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('PNG export failed.')),'image/png'));
+        const downloadUrl=URL.createObjectURL(png),a=document.createElement('a');a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=downloadUrl;a.click();setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
+      }finally{URL.revokeObjectURL(url);}
+    }catch(error){window.alert('Could not create the full post card: '+(error.message||'Please try again in Chrome.'));}
+    finally{stage.remove();}
   }));
   const history=$('#chat-history');if(history)history.scrollTop=history.scrollHeight;
   function appendIncoming(box,msg){
