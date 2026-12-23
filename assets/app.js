@@ -38,51 +38,45 @@
     if(navigator.share){try{await navigator.share({title,text,url});}catch(e){}}
     else{try{await navigator.clipboard.writeText(title+'\n'+text+'\n'+url);btn.textContent='Post link copied ✓';}catch(e){window.prompt('Copy this post link:',url);}}
   }));
+  let html2canvasLoader=null;
+  function loadHtml2Canvas(){
+    if(window.html2canvas)return Promise.resolve(window.html2canvas);
+    if(html2canvasLoader)return html2canvasLoader;
+    html2canvasLoader=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      script.onload=()=>window.html2canvas?resolve(window.html2canvas):reject(new Error('Card renderer did not load.'));
+      script.onerror=()=>reject(new Error('Could not load the card renderer. Check your internet connection and try again.'));
+      document.head.append(script);
+    });
+    return html2canvasLoader;
+  }
   document.querySelectorAll('[data-download-card]').forEach(btn=>btn.addEventListener('click',async()=>{
-    const source=btn.closest('.post-detail')||document.querySelector('#share-card-'+btn.dataset.downloadCard)?.closest('.post-detail');
-    if(!source){window.alert('The post content could not be found. Open the full post and try again.');return;}
+    const source=btn.closest('.post-detail');
+    if(!source){window.alert('Open the full post first, then try downloading its card.');return;}
+    const originalLabel=btn.textContent;btn.disabled=true;btn.textContent='Preparing card…';
+    const stage=document.createElement('div');
+    stage.style.cssText='position:fixed;left:-10000px;top:0;width:min(780px,780px);background:#fff;z-index:-1;overflow:visible;pointer-events:none;';
     const clone=source.cloneNode(true);
     clone.querySelector('.post-actions')?.remove();
     clone.querySelectorAll('[hidden]').forEach(el=>el.remove());
-    // Copy the browser's actual rendered styles into the export so the image mirrors the post on DESNY.
-    const copyStyles=(original,copy)=>{
-      if(original.nodeType!==1||copy.nodeType!==1)return;
-      const computed=getComputedStyle(original);
-      let css='';
-      for(let i=0;i<computed.length;i++){const key=computed[i];css+=key+':'+computed.getPropertyValue(key)+';';}
-      copy.setAttribute('style',css);
-      const a=original.children,b=copy.children;
-      for(let i=0;i<a.length;i++)if(b[i])copyStyles(a[i],b[i]);
-    };
-    copyStyles(source,clone);
-    clone.style.width='780px';
-    clone.style.maxWidth='none';
-    clone.style.height='auto';
-    clone.style.overflow='visible';
-    clone.style.margin='0';
-    clone.style.boxSizing='border-box';
-    clone.querySelectorAll('img').forEach(img=>{img.style.maxWidth='100%';img.style.height='auto';});
-    const stage=document.createElement('div');
-    stage.style.cssText='position:fixed;left:-12000px;top:0;width:780px;background:#fff;z-index:-1;overflow:visible;';
+    clone.style.cssText+=';width:780px;max-width:none;height:auto;max-height:none;overflow:visible;margin:0;box-sizing:border-box;transform:none;box-shadow:none;';
+    clone.querySelectorAll('img').forEach(img=>{img.style.maxWidth='100%';img.style.height='auto';img.style.maxHeight='none';});
     stage.append(clone);document.body.append(stage);
     try{
       await document.fonts.ready;
       await Promise.all([...clone.querySelectorAll('img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+      const render=await loadHtml2Canvas();
       const height=Math.ceil(clone.getBoundingClientRect().height);
-      if(!height)throw new Error('The post could not be measured.');
-      const html='<div xmlns="http://www.w3.org/1999/xhtml" style="width:780px;background:#fff;">'+clone.outerHTML+'</div>';
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="780" height="'+height+'" viewBox="0 0 780 '+height+'"><foreignObject width="780" height="'+height+'">'+html+'</foreignObject></svg>';
-      const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),url=URL.createObjectURL(blob);
-      try{
-        const image=new Image();
-        await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('This browser could not render the post card.'));image.src=url;});
-        const scale=2,canvas=document.createElement('canvas');canvas.width=780*scale;canvas.height=height*scale;
-        const context=canvas.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.scale(scale,scale);context.drawImage(image,0,0,780,height);
-        const png=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error('PNG export failed.')),'image/png'));
-        const downloadUrl=URL.createObjectURL(png),a=document.createElement('a');a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=downloadUrl;a.click();setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
-      }finally{URL.revokeObjectURL(url);}
-    }catch(error){window.alert('Could not create the full post card: '+(error.message||'Please try again in Chrome.'));}
-    finally{stage.remove();}
+      if(!height)throw new Error('The post has no measurable content.');
+      const canvas=await render(clone,{backgroundColor:'#ffffff',scale:2,useCORS:true,allowTaint:false,logging:false,width:780,height,windowWidth:780,windowHeight:height,scrollX:0,scrollY:0});
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG creation failed.')),'image/png'));
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=url;a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+    }catch(error){
+      window.alert(error.message||'Your browser could not create this card. Please try Chrome with an active internet connection.');
+    }finally{stage.remove();btn.disabled=false;btn.textContent=originalLabel;}
   }));
   const history=$('#chat-history');if(history)history.scrollTop=history.scrollHeight;
   function appendIncoming(box,msg){
