@@ -2,7 +2,7 @@
 require __DIR__.'/includes/bootstrap.php';
 $id=(int)($_GET['id']??0);$q=db()->prepare("SELECT p.*, (SELECT COUNT(*) FROM likes WHERE post_id=p.id) likes_count FROM posts p WHERE p.id=? AND p.status='published' AND (p.published_at IS NULL OR p.published_at<=NOW())");$q->execute([$id]);$post=$q->fetch();if(!$post){http_response_code(404);exit('Post not found.');}
 $pageTitle=($post['title']?:post_excerpt($post['body'],45)).' — DESNY';
-$metaDescription=post_excerpt($post['body'],190);$canonicalUrl=app_url('post.php?id='.$id);$socialImage=!empty($post['image_url'])?(str_starts_with($post['image_url'],'http')?$post['image_url']:app_url($post['image_url'])):app_url('assets/desny-logo.png');
+$metaDescription=post_excerpt($post['body'],190);$canonicalUrl=app_url('post.php?id='.$id);$socialImage=app_url('og-image.php?id='.$id);
 $q=db()->prepare("SELECT * FROM comments WHERE post_id=? AND status<>'hidden' ORDER BY created_at DESC");$q->execute([$id]);$comments=$q->fetchAll();
 $visitorHash=hash('sha256',$_COOKIE['desny_visitor']??'');$q=db()->prepare('SELECT id FROM likes WHERE post_id=? AND visitor_hash=?');$q->execute([$id,$visitorHash]);$liked=(bool)$q->fetch();require __DIR__.'/includes/header.php';
 ?>
