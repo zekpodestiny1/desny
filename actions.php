@@ -5,7 +5,7 @@ if($action==='start_conversation'){
  if(!empty($_POST['company'])) redirect('message.php');
  if(!rate_limit('start_chat',4,3600)){flash('error','Please wait before starting another conversation.');redirect('message.php');}
  $name=trim(strip_tags($_POST['visitor_name']??''));if($name===''){$name='Guest';}$name=mb_substr($name,0,100);$token=generate_token();
- $q=db()->prepare('INSERT INTO conversations(visitor_name,access_token_hash) VALUES(?,?)');$q->execute([$name,hash('sha256',$token)]);redirect('message.php?c='.$token);
+ $q=db()->prepare('INSERT INTO conversations(visitor_name,access_token_hash,access_token) VALUES(?,?,?)');$q->execute([$name,hash('sha256',$token),$token]);redirect('message.php?c='.$token);
 }
 if($action==='send_message'){
  $token=preg_replace('/[^a-f0-9]/','',$_POST['token']??'');$body=trim($_POST['body']??'');if($body===''||mb_strlen($body)>2000){flash('error','Please enter a message under 2,000 characters.');redirect('message.php?c='.$token);}
