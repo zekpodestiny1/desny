@@ -63,10 +63,11 @@
   // Installable PWA: prompt only after the visitor has had time to use the site.
   let installEvent=null;const nudge=$('#install-nudge'),install=$('#install-app'),dismiss=$('#dismiss-install');
   const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const isAndroid=/android/i.test(navigator.userAgent);
   const dismissed=sessionStorage.getItem('desny-install-dismissed');
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(nudge&&!isStandalone&&!dismissed)setTimeout(()=>{nudge.hidden=false;},1800);});
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone;if(ios&&nudge&&!dismissed)setTimeout(()=>{nudge.hidden=false;if(install)install.textContent='How to install';},2600);
-  if(install)install.addEventListener('click',async()=>{if(ios){window.alert('To install DESNY: tap the Share button in Safari, then choose “Add to Home Screen”.');return;}if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;if(nudge)nudge.hidden=true;});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!isStandalone;if((ios||isAndroid)&&nudge&&!dismissed)setTimeout(()=>{nudge.hidden=false;if(install)install.textContent=ios?'How to install':'Install app';},2600);
+  if(install)install.addEventListener('click',async()=>{if(ios){window.alert('To install DESNY: open this page in Safari, tap Share, then choose “Add to Home Screen”.');return;}if(installEvent){installEvent.prompt();await installEvent.userChoice;installEvent=null;if(nudge)nudge.hidden=true;return;}if(isAndroid){window.alert('To install DESNY: open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. If the option is missing, update Chrome and reload DESNY.');return;}window.alert('Open this site in Chrome, Edge or Safari and use the browser menu to add DESNY to your Home Screen.');});
   if(dismiss)dismiss.addEventListener('click',()=>{sessionStorage.setItem('desny-install-dismissed','1');nudge.hidden=true;});
 
   const notifyButton=$('#enable-notifications');
