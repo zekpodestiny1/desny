@@ -42,31 +42,39 @@
     const card=document.getElementById('share-card-'+btn.dataset.downloadCard);if(!card)return;
     const title=card.dataset.title||'A note from DESNY',body=card.dataset.body||'',tags=card.dataset.hashtags||'';
     const name=card.dataset.name||'Zekpo Destiny',handle=card.dataset.handle||'@desny101',avatar=card.dataset.avatar||'';
-    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1080;const c=canvas.getContext('2d');
-    // Rebuild the supplied reference: white square, portrait at left, name/tick/handle aligned to its right, post beneath.
-    c.fillStyle='#fff';c.fillRect(0,0,1080,1080);
+    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');canvas.width=1080;
     let avatarImage=null;
     if(avatar){try{avatarImage=new Image();await new Promise((resolve,reject)=>{avatarImage.onload=resolve;avatarImage.onerror=reject;avatarImage.src=avatar;});}catch(e){avatarImage=null;}}
-    const ax=110,ay=270,r=78;
+    const ax=110,ay=270,r=78,identityX=315;
+    c.font='42px Arial';const maxWidth=860,lineHeight=62;
+    // Preserve every paragraph and wrap every word; never slice the post to fit a square.
+    const wrap=(text,font,max)=>{c.font=font;const out=[];String(text||'').replace(/\r/g,'').split('\n').forEach(paragraph=>{if(!paragraph.trim()){out.push('');return;}let line='';paragraph.split(/\s+/).forEach(word=>{const test=line?line+' '+word:word;if(line&&c.measureText(test).width>max){out.push(line);line=word;}else line=test;});if(line)out.push(line);});return out;};
+    const contentText=(title?title+'\n\n':'')+body;
+    const contentLines=wrap(contentText,'42px Arial',maxWidth);
+    const tagLines=tags?wrap(tags,'bold 26px Arial',860):[];
+    const contentTop=ay+220+95;
+    let contentBottom=contentTop+Math.max(contentLines.length,1)*lineHeight;
+    if(tagLines.length)contentBottom+=34+tagLines.length*42;
+    const footerY=contentBottom+95;
+    canvas.height=Math.max(1080,footerY+70);
+    c.fillStyle='#fff';c.fillRect(0,0,1080,canvas.height);
+    // Reference-style identity row: portrait, name, scalloped blue seal, handle.
     c.save();c.beginPath();c.arc(ax+r,ay+r,r,0,Math.PI*2);c.clip();
     if(avatarImage)c.drawImage(avatarImage,ax,ay,r*2,r*2);
     else{c.fillStyle='#e8eef8';c.fillRect(ax,ay,r*2,r*2);c.fillStyle='#2878f0';c.font='bold 58px Arial';c.textAlign='center';c.fillText('ZD',ax+r,ay+96);}
     c.restore();
-    const identityX=315;
     c.textAlign='left';c.fillStyle='#111';c.font='bold 43px Arial';
     let displayName=name;while(c.measureText(displayName).width>560&&displayName.length>8)displayName=displayName.slice(0,-2)+'…';
     c.fillText(displayName,identityX,ay+67);
     const bx=Math.min(identityX+c.measureText(displayName).width+30,950),by=ay+52;
-    // Twelve-lobed scalloped verification seal, not a plain circle.
-    c.beginPath();for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12;const radius=i%2===0?22:18;const x=bx+Math.cos(angle)*radius,y=by+Math.sin(angle)*radius;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fillStyle='#1d9bf0';c.fill();
+    c.beginPath();for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12,rad=i%2===0?22:18,x=bx+Math.cos(angle)*rad,y=by+Math.sin(angle)*rad;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fillStyle='#1d9bf0';c.fill();
     c.strokeStyle='#fff';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(bx-9,by);c.lineTo(bx-2,by+8);c.lineTo(bx+10,by-9);c.stroke();
     c.fillStyle='#737d8c';c.font='34px Arial';c.fillText(handle,identityX,ay+119);
     const dividerY=ay+220;c.strokeStyle='#f0f0f0';c.lineWidth=2;c.beginPath();c.moveTo(110,dividerY);c.lineTo(970,dividerY);c.stroke();
-    let y=dividerY+95;c.fillStyle='#111';c.font='42px Arial';const maxWidth=860,words=(title+'\n\n'+body).split(/\s+/);let line='',lines=[];
-    words.forEach(word=>{const test=line?line+' '+word:word;if(c.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});if(line)lines.push(line);
-    lines.slice(0,8).forEach(ln=>{c.fillText(ln,110,y);y+=62;});
-    if(tags){c.fillStyle='#2878f0';c.font='bold 26px Arial';const tagLines=[];let tl='';tags.split(/\s+/).forEach(w=>{const test=tl?tl+' '+w:w;if(c.measureText(test).width>850&&tl){tagLines.push(tl);tl=w;}else tl=test;});if(tl)tagLines.push(tl);tagLines.slice(0,2).forEach(t=>{if(y<870){y+=42;c.fillText(t,110,y);}});}
-    c.fillStyle='#a0a8b5';c.font='bold 23px Arial';c.fillText('DESNY',110,990);
+    let y=contentTop;c.fillStyle='#111';c.font='42px Arial';
+    contentLines.forEach(line=>{if(line===''){y+=lineHeight*0.55;return;}c.fillText(line,110,y);y+=lineHeight;});
+    if(tagLines.length){y+=28;c.fillStyle='#2878f0';c.font='bold 26px Arial';tagLines.forEach(line=>{if(line){c.fillText(line,110,y);y+=42;}else y+=22;});}
+    c.fillStyle='#a0a8b5';c.font='bold 23px Arial';c.fillText('DESNY',110,footerY);
     const a=document.createElement('a');a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=canvas.toDataURL('image/png');a.click();
   }));
   const history=$('#chat-history');if(history)history.scrollTop=history.scrollHeight;
