@@ -34,3 +34,11 @@
 
 .post-media{display:block;width:100%;max-height:560px;object-fit:cover;border-radius:18px;margin:18px 0;background:#f2f5f9;box-shadow:0 8px 28px rgba(16,24,39,.07)}.post-media-detail{max-height:680px;object-fit:contain;background:#f6f8fb}
 .notify-button[hidden]{display:none}
+
+/* Blue verification badge and owner avatar presentation. */
+.verified{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#1d9bf0;color:#fff;vertical-align:-4px;margin-left:4px;box-shadow:none;flex:none}
+.verified svg{display:block;width:13px;height:13px}
+.owner-avatar{overflow:hidden}
+.owner-avatar img,.avatar-mini img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.chat-head .btn{margin-left:auto;white-space:nowrap}
+@media(max-width:600px){.chat-head .btn{font-size:10px;padding:8px 10px}}
