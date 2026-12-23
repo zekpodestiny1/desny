@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS conversations (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  visitor_name VARCHAR(100) NOT NULL,
  access_token_hash CHAR(64) NOT NULL UNIQUE,
+ access_token VARCHAR(64) NULL,
  status ENUM('open','archived','closed') DEFAULT 'open',
  last_message_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
