@@ -52,3 +52,8 @@
 .post-author .verified{width:19px;height:19px}
 .post-author .post-date{margin-left:auto;white-space:nowrap}
 .chat-head>div:nth-child(2) .btn{display:inline-flex;margin:7px 0 0}
+
+/* Scalloped, X-style verification seal (blue edges with white check). */
+.verified{display:inline-flex!important;align-items:center;justify-content:center;width:22px!important;height:22px!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;margin-left:4px;vertical-align:-5px;flex:0 0 22px}
+.verified svg{display:block;width:100%!important;height:100%!important;overflow:visible}
+.verified .verified-shape{fill:#1d9bf0}
