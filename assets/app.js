@@ -45,36 +45,39 @@
     const canvas=document.createElement('canvas'),c=canvas.getContext('2d');canvas.width=1080;
     let avatarImage=null;
     if(avatar){try{avatarImage=new Image();await new Promise((resolve,reject)=>{avatarImage.onload=resolve;avatarImage.onerror=reject;avatarImage.src=avatar;});}catch(e){avatarImage=null;}}
-    const ax=110,ay=270,r=78,identityX=315;
-    c.font='42px Arial';const maxWidth=860,lineHeight=62;
-    // Preserve every paragraph and wrap every word; never slice the post to fit a square.
-    const wrap=(text,font,max)=>{c.font=font;const out=[];String(text||'').replace(/\r/g,'').split('\n').forEach(paragraph=>{if(!paragraph.trim()){out.push('');return;}let line='';paragraph.split(/\s+/).forEach(word=>{const test=line?line+' '+word:word;if(line&&c.measureText(test).width>max){out.push(line);line=word;}else line=test;});if(line)out.push(line);});return out;};
-    const contentText=(title?title+'\n\n':'')+body;
-    const contentLines=wrap(contentText,'42px Arial',maxWidth);
-    const tagLines=tags?wrap(tags,'bold 26px Arial',860):[];
-    const contentTop=ay+220+95;
-    let contentBottom=contentTop+Math.max(contentLines.length,1)*lineHeight;
-    if(tagLines.length)contentBottom+=34+tagLines.length*42;
-    const footerY=contentBottom+95;
-    canvas.height=Math.max(1080,footerY+70);
+    const ax=82,ay=76,r=58,identityX=225,dividerY=222,contentTop=278,maxWidth=916;
+    const wrap=(txt,font,max)=>{c.font=font;const lines=[];String(txt??'').replace(/\r/g,'').split('\n').forEach(p=>{if(!p){lines.push('');return;}let line='';for(const word of p.split(/\s+/)){let candidate=line?line+' '+word:word;if(c.measureText(candidate).width>max&&line){lines.push(line);line=word;}else line=candidate;}if(line)lines.push(line);});return lines;};
+    const fullText=(title?title+'\n\n':'')+body;
+    let fontSize=38,bodyLines=[],tagLines=[],lineHeight=47,tagSize=23,contentHeight=0;
+    // First compress typography to fit a standard portrait share-card; if necessary, extend the card rather than omit words.
+    for(;fontSize>=23;fontSize-=1){
+      lineHeight=Math.round(fontSize*1.28);
+      bodyLines=wrap(fullText,fontSize+'px Arial',maxWidth);
+      tagSize=Math.max(16,Math.round(fontSize*.62));
+      tagLines=tags?wrap(tags,'bold '+tagSize+'px Arial',maxWidth):[];
+      contentHeight=bodyLines.reduce((n,line)=>n+(line===''?Math.round(lineHeight*.48):lineHeight),0)+(tagLines.length?22+tagLines.length*Math.round(tagSize*1.5):0);
+      if(contentTop+contentHeight+75<=1350)break;
+    }
+    const footerY=contentTop+contentHeight+45;
+    canvas.height=Math.max(1080,Math.min(1350,footerY+55),footerY+55);
     c.fillStyle='#fff';c.fillRect(0,0,1080,canvas.height);
-    // Reference-style identity row: portrait, name, scalloped blue seal, handle.
+    // Profile identity row matching the supplied reference.
     c.save();c.beginPath();c.arc(ax+r,ay+r,r,0,Math.PI*2);c.clip();
     if(avatarImage)c.drawImage(avatarImage,ax,ay,r*2,r*2);
-    else{c.fillStyle='#e8eef8';c.fillRect(ax,ay,r*2,r*2);c.fillStyle='#2878f0';c.font='bold 58px Arial';c.textAlign='center';c.fillText('ZD',ax+r,ay+96);}
+    else{c.fillStyle='#e8eef8';c.fillRect(ax,ay,r*2,r*2);c.fillStyle='#2878f0';c.font='bold 48px Arial';c.textAlign='center';c.fillText('ZD',ax+r,ay+76);}
     c.restore();
-    c.textAlign='left';c.fillStyle='#111';c.font='bold 43px Arial';
-    let displayName=name;while(c.measureText(displayName).width>560&&displayName.length>8)displayName=displayName.slice(0,-2)+'…';
-    c.fillText(displayName,identityX,ay+67);
-    const bx=Math.min(identityX+c.measureText(displayName).width+30,950),by=ay+52;
-    c.beginPath();for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12,rad=i%2===0?22:18,x=bx+Math.cos(angle)*rad,y=by+Math.sin(angle)*rad;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fillStyle='#1d9bf0';c.fill();
-    c.strokeStyle='#fff';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(bx-9,by);c.lineTo(bx-2,by+8);c.lineTo(bx+10,by-9);c.stroke();
-    c.fillStyle='#737d8c';c.font='34px Arial';c.fillText(handle,identityX,ay+119);
-    const dividerY=ay+220;c.strokeStyle='#f0f0f0';c.lineWidth=2;c.beginPath();c.moveTo(110,dividerY);c.lineTo(970,dividerY);c.stroke();
-    let y=contentTop;c.fillStyle='#111';c.font='42px Arial';
-    contentLines.forEach(line=>{if(line===''){y+=lineHeight*0.55;return;}c.fillText(line,110,y);y+=lineHeight;});
-    if(tagLines.length){y+=28;c.fillStyle='#2878f0';c.font='bold 26px Arial';tagLines.forEach(line=>{if(line){c.fillText(line,110,y);y+=42;}else y+=22;});}
-    c.fillStyle='#a0a8b5';c.font='bold 23px Arial';c.fillText('DESNY',110,footerY);
+    c.textAlign='left';c.fillStyle='#111';c.font='bold 38px Arial';
+    let displayName=name;while(c.measureText(displayName).width>600&&displayName.length>8)displayName=displayName.slice(0,-2)+'…';
+    c.fillText(displayName,identityX,ay+48);
+    const bx=Math.min(identityX+c.measureText(displayName).width+27,950),by=ay+36;
+    c.beginPath();for(let i=0;i<24;i++){const angle=-Math.PI/2+i*Math.PI/12,rad=i%2===0?21:17,x=bx+Math.cos(angle)*rad,y=by+Math.sin(angle)*rad;if(i===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fillStyle='#1d9bf0';c.fill();
+    c.strokeStyle='#fff';c.lineWidth=3.5;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(bx-8,by);c.lineTo(bx-2,by+7);c.lineTo(bx+9,by-8);c.stroke();
+    c.fillStyle='#737d8c';c.font='29px Arial';c.fillText(handle,identityX,ay+88);
+    c.strokeStyle='#edf0f4';c.lineWidth=2;c.beginPath();c.moveTo(82,dividerY);c.lineTo(998,dividerY);c.stroke();
+    let y=contentTop;c.textAlign='left';c.fillStyle='#111';c.font=fontSize+'px Arial';
+    bodyLines.forEach(line=>{if(!line){y+=Math.round(lineHeight*.48);return;}c.fillText(line,82,y);y+=lineHeight;});
+    if(tagLines.length){y+=22;c.fillStyle='#2376e8';c.font='bold '+tagSize+'px Arial';tagLines.forEach(line=>{if(line){c.fillText(line,82,y);y+=Math.round(tagSize*1.5);}else y+=tagSize;});}
+    c.fillStyle='#9aa3af';c.font='bold 20px Arial';c.fillText('DESNY',82,footerY);
     const a=document.createElement('a');a.download='desny-post-'+btn.dataset.downloadCard+'.png';a.href=canvas.toDataURL('image/png');a.click();
   }));
   const history=$('#chat-history');if(history)history.scrollTop=history.scrollHeight;
