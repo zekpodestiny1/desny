@@ -88,6 +88,17 @@ function ensure_post_media_schema(): void {
     }
 }
 ensure_post_media_schema();
+function ensure_conversation_link_schema(): void {
+    static $checked = false;
+    if ($checked) return;
+    $checked = true;
+    try { db()->query('SELECT access_token FROM conversations LIMIT 0'); }
+    catch (Throwable $e) {
+        try { db()->exec('ALTER TABLE conversations ADD COLUMN access_token VARCHAR(64) NULL AFTER access_token_hash'); }
+        catch (Throwable $ignored) { error_log('DESNY conversation link migration: '.$ignored->getMessage()); }
+    }
+}
+ensure_conversation_link_schema();
 function e(?string $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function setting(string $key, string $default=''): string {
     static $cache = null;
@@ -111,6 +122,6 @@ function rate_limit(string $key, int $limit=8, int $seconds=60): bool {
 }
 function owner_name(): string { return setting('owner_name','Zekpo Destiny'); }
 function owner_handle(): string { return setting('owner_handle','@desny101'); }
-function avatar_url(): string { return setting('avatar_url',''); }
-function verify_badge(): string { return '<span class="verified" title="Verified on DESNY" aria-label="Verified on DESNY"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.2 3.1 3.1 6.5-6.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
+function avatar_url(): string { $saved=setting('avatar_url',''); if($saved!=='') return $saved; static $embedded=null; if($embedded===null) $embedded=require __DIR__.'/profile_avatar.php'; return (string)$embedded; }
+function verify_badge(): string { return '<span class="verified" title="Verified on DESNY" aria-label="Verified on DESNY"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.2 8.2 3.1 3.1 6.5-6.7" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
 function post_excerpt(string $text, int $length=180): string { $text=trim(strip_tags($text)); return mb_strlen($text)>$length ? mb_substr($text,0,$length).'…' : $text; }
